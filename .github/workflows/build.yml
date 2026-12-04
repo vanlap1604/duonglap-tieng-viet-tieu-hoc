@@ -1,0 +1,81 @@
+name: Build Portable Windows EXE
+
+on:
+  push:
+    branches: [main, master]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-exe:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.24'
+          cache-dependency-path: desktop/go.sum
+
+      - name: Test and build frontend
+        working-directory: frontend
+        run: |
+          npm ci
+          npm test
+          npm run build
+
+      - name: Embed frontend, test Go backend, and compile portable Windows .exe
+        shell: pwsh
+        run: |
+          if (Test-Path desktop/dist) { Remove-Item -Recurse -Force desktop/dist }
+          Copy-Item -Recurse frontend/dist desktop/dist
+          New-Item -ItemType Directory -Force -Path dist | Out-Null
+          Push-Location desktop
+          go test -v ./...
+          $env:GOOS = "windows"
+          $env:GOARCH = "amd64"
+          $env:CGO_ENABLED = "0"
+          go build -trimpath -ldflags="-H windowsgui -s -w" -o ../dist/DuongLap-TiengVietTieuHoc.exe .
+          Pop-Location
+
+      - name: Upload Portable EXE Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: DuongLap-TiengVietTieuHoc-Windows-x64
+          path: dist/DuongLap-TiengVietTieuHoc.exe
+
+      - name: Publish GitHub Release with Portable EXE (on version tags)
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: pwsh
+        run: |
+          $tag = $env:GITHUB_REF_NAME
+          $notes = @"
+          Phần mềm học Tiếng Việt Tiểu học từ Lớp 1 đến Lớp 5 theo bộ SGK thống nhất toàn quốc từ năm học 2026–2027 (Kết nối tri thức với cuộc sống — Quyết định 3588/QĐ-BGDĐT).
+
+          ### Tính năng nổi bật
+          - Đầy đủ 5 khối lớp (Lớp 1 – Lớp 5), 10 tập sách, 49 chương/chủ điểm và 376 bài học theo đúng mục lục SGK mới nhất.
+          - Bài giảng tương tác & Tập đọc có giọng đọc mẫu nữ miền Bắc (tốc độ đọc chậm/vừa, lưu cache ngoại tuyến).
+          - Luyện tập tương tác theo từng bài: ghép vần/đánh vần, chính tả, đọc hiểu, luyện từ và câu, sắp xếp câu.
+          - Bảng Tập viết ô li 4 dòng (Lớp 1–2), Chính tả Nghe – Viết chấm lỗi từng chữ, và Góc Tập làm văn có dàn ý & kho từ hay (Lớp 2–5).
+          - Thi thử tổng hợp theo khối lớp, In phiếu bài tập khổ A4 kèm đáp án và Góc Phụ huynh.
+
+          ### Cách chạy nhanh trên Windows (không cần cài đặt)
+          1. Tải tệp **DuongLap-TiengVietTieuHoc.exe** bên dưới.
+          2. Nhấp đúp chuột để mở ngay — dữ liệu tự động lưu nội bộ trong phần mềm, không tạo tệp JSON bên ngoài.
+          "@
+          gh release create $tag dist/DuongLap-TiengVietTieuHoc.exe --title "DuongLap Tiếng Việt Tiểu Học $tag (Lớp 1 – Lớp 5)" --notes $notes

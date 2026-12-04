@@ -1,0 +1,14 @@
+# Dependencies & builds
+node_modules/
+frontend/node_modules/
+frontend/dist/
+desktop/dist/
+dist/
+*.exe
+
+# Local dev / IDE
+.DS_Store
+Thumbs.db
+*.log
+.vscode/
+.idea/

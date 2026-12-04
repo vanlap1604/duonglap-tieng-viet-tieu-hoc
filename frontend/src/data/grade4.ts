@@ -1,0 +1,192 @@
+import type { Chapter, LessonItem, SkillTag } from '../types/vietnamese';
+
+type G4Spec = [
+  num: number,
+  week: number,
+  title: string,
+  page: number,
+  grammar: string,
+  writing: string,
+  speaking: string,
+];
+
+function buildG4(semester: 1 | 2, chapterId: string, specs: G4Spec[]): LessonItem[] {
+  return specs.map(([num, week, title, page, grammarFocus, writingFocus, speakingFocus]) => {
+    const skills: SkillTag[] = ['tap-doc'];
+    if (grammarFocus) skills.push('luyen-tu-cau');
+    if (writingFocus) skills.push('tap-lam-van');
+    if (speakingFocus) skills.push('noi-nghe');
+    return {
+      id: `tv4-t${semester}-b${String(num).padStart(2, '0')}`,
+      grade: 4,
+      semester,
+      chapterId,
+      week,
+      lessonNumber: `Bài ${num}`,
+      title,
+      page,
+      readingTitle: title,
+      grammarFocus: grammarFocus || undefined,
+      writingFocus: writingFocus || undefined,
+      speakingFocus: speakingFocus || undefined,
+      spellingFocus: grammarFocus.includes('viết') ? grammarFocus : 'Chính tả luyện nghe – viết & dùng từ chuẩn xác',
+      skills,
+    };
+  });
+}
+
+export const GRADE4_CHAPTERS: Chapter[] = [
+  // ==================== TẬP 1 ====================
+  {
+    id: 'tv4-t1-c1',
+    grade: 4,
+    semester: 1,
+    index: 1,
+    title: 'Chủ điểm 1: Mỗi người một vẻ',
+    subtitle: 'Tuần 1 – Tuần 4 · Danh từ, Danh từ chung & riêng, Quy tắc viết tên cơ quan · Đoạn văn nêu ý kiến & Báo cáo thảo luận',
+    accent: '#D95D39',
+    lessons: buildG4(1, 'tv4-t1-c1', [
+      [1, 1, 'Điều kì diệu', 8, 'Luyện từ và câu: Danh từ', 'Tìm hiểu đoạn văn và câu chủ đề', ''],
+      [2, 1, 'Thi nhạc', 12, '', 'Tìm hiểu cách viết đoạn văn nêu ý kiến', 'Nói và nghe: Tôi và bạn'],
+      [3, 2, 'Anh em sinh đôi', 16, 'Luyện từ và câu: Danh từ chung, danh từ riêng', 'Tìm ý cho đoạn văn nêu ý kiến', ''],
+      [4, 2, 'Công chúa và người dẫn chuyện', 20, '', 'Viết đoạn văn nêu ý kiến', 'Đọc mở rộng'],
+      [5, 3, 'Thằn lằn xanh và tắc kè', 23, 'Luyện từ và câu: Luyện tập về danh từ', 'Trả bài viết đoạn văn nêu ý kiến', ''],
+      [6, 3, 'Nghệ sĩ trống', 26, '', 'Tìm hiểu cách viết báo cáo thảo luận nhóm', 'Kể chuyện: Bốn anh tài'],
+      [7, 4, 'Những bức chân dung', 30, 'Luyện từ và câu: Quy tắc viết tên cơ quan, tổ chức', 'Lập dàn ý cho báo cáo thảo luận nhóm', ''],
+      [8, 4, 'Đò ngang', 34, '', 'Viết báo cáo thảo luận nhóm', 'Đọc mở rộng'],
+    ]),
+  },
+  {
+    id: 'tv4-t1-c2',
+    grade: 4,
+    semester: 1,
+    index: 2,
+    title: 'Chủ điểm 2: Trải nghiệm và khám phá',
+    subtitle: 'Tuần 5 – Tuần 9 · Động từ, Công dụng của từ điển · Bài văn thuật lại sự việc & Kể lại câu chuyện',
+    accent: '#2B8A6E',
+    lessons: buildG4(1, 'tv4-t1-c2', [
+      [9, 5, 'Bầu trời trong quả trứng', 39, 'Luyện từ và câu: Động từ', 'Tìm hiểu cách viết bài văn thuật lại một sự việc', ''],
+      [10, 5, 'Tiếng nói của cỏ cây', 44, '', 'Lập dàn ý cho bài văn thuật lại một sự việc', 'Nói và nghe: Trải nghiệm đáng nhớ'],
+      [11, 6, 'Tập làm văn', 48, 'Luyện từ và câu: Luyện tập về động từ', 'Viết bài văn thuật lại một sự việc', ''],
+      [12, 6, 'Nhà phát minh 6 tuổi', 51, '', 'Tìm hiểu cách viết bài văn kể lại một câu chuyện', 'Đọc mở rộng'],
+      [13, 7, 'Con vẹt xanh', 55, 'Luyện từ và câu: Luyện tập về động từ (tiếp)', 'Luyện viết mở bài, kết bài cho bài văn kể lại câu chuyện', ''],
+      [14, 7, 'Chân trời cuối phố', 59, '', 'Lập dàn ý cho bài văn kể lại một câu chuyện', 'Nói và nghe: Việc làm có ích'],
+      [15, 8, 'Gặt chữ trên non', 63, 'Luyện từ và câu: Cách dùng và công dụng của từ điển', 'Viết bài văn kể lại một câu chuyện', ''],
+      [16, 8, 'Trước ngày xa quê', 66, 'Ôn tập & Đánh giá giữa HK1', 'Trả bài văn kể lại một câu chuyện', 'Đọc mở rộng'],
+    ]),
+  },
+  {
+    id: 'tv4-t1-c3',
+    grade: 4,
+    semester: 1,
+    index: 3,
+    title: 'Chủ điểm 3: Niềm vui sáng tạo',
+    subtitle: 'Tuần 10 – Tuần 13 · Biện pháp nhân hoá, Tính từ · Viết đoạn văn tưởng tượng, hướng dẫn công việc & viết đơn',
+    accent: '#2D7DD2',
+    lessons: buildG4(1, 'tv4-t1-c3', [
+      [17, 10, 'Vẽ màu', 77, 'Luyện từ và câu: Biện pháp nhân hoá', 'Tìm hiểu cách viết đoạn văn tưởng tượng', ''],
+      [18, 10, 'Đồng cỏ nở hoa', 81, '', 'Tìm ý cho đoạn văn tưởng tượng', 'Nói và nghe: Chúng em sáng tạo'],
+      [19, 11, 'Thanh âm của núi', 85, 'Luyện từ và câu: Luyện tập về biện pháp nhân hoá', 'Viết đoạn văn tưởng tượng', ''],
+      [20, 11, 'Bầu trời mùa thu', 89, '', 'Trả bài viết đoạn văn tưởng tượng', 'Đọc mở rộng'],
+      [21, 12, 'Làm thỏ con bằng giấy', 93, 'Luyện từ và câu: Tính từ', 'Tìm hiểu cách viết hướng dẫn thực hiện một công việc', ''],
+      [22, 12, 'Bức tượng có nhiều phép lạ', 97, '', 'Viết hướng dẫn thực hiện một công việc', 'Kể chuyện: Nhà phát minh và bà cụ'],
+      [23, 13, 'Bét-tô-ven và bản xô-nát Ánh trăng', 101, 'Luyện từ và câu: Luyện tập về tính từ', 'Tìm hiểu cách viết đơn', ''],
+      [24, 13, 'Người tìm đường lên các vì sao', 105, '', 'Viết đơn', 'Đọc mở rộng'],
+    ]),
+  },
+  {
+    id: 'tv4-t1-c4',
+    grade: 4,
+    semester: 1,
+    index: 4,
+    title: 'Chủ điểm 4: Chắp cánh ước mơ',
+    subtitle: 'Tuần 14 – Tuần 18 · Dấu gạch ngang, Ôn Danh – Động – Tính từ · Bài văn miêu tả con vật & Viết thư',
+    accent: '#8E5A99',
+    lessons: buildG4(1, 'tv4-t1-c4', [
+      [25, 14, 'Bay cùng ước mơ', 109, 'Luyện từ và câu: Luyện tập về tính từ', 'Tìm hiểu cách viết bài văn miêu tả con vật', ''],
+      [26, 14, 'Con trai người làm vườn', 114, '', 'Quan sát con vật', 'Nói và nghe: Ước mơ của em'],
+      [27, 15, 'Nếu em có một khu vườn', 118, 'Luyện từ và câu: Dấu gạch ngang', 'Luyện viết đoạn văn miêu tả con vật', ''],
+      [28, 15, 'Bốn mùa mơ ước', 122, '', 'Lập dàn ý cho bài văn miêu tả con vật', 'Đọc mở rộng'],
+      [29, 16, 'Ở vương quốc Tương Lai', 125, 'Luyện từ và câu: Luyện tập về dấu gạch ngang', 'Viết bài văn miêu tả con vật', ''],
+      [30, 16, 'Cánh chim nhỏ', 129, '', 'Trả bài văn miêu tả con vật', 'Kể chuyện: Đôi cánh của ngựa trắng'],
+      [31, 17, 'Nếu chúng mình có phép lạ', 132, 'Luyện từ và câu: Luyện tập về danh từ, động từ, tính từ', 'Tìm hiểu cách viết thư', ''],
+      [32, 17, 'Anh Ba', 135, 'Ôn tập & Đánh giá cuối HK1', 'Viết thư', 'Đọc mở rộng'],
+    ]),
+  },
+
+  // ==================== TẬP 2 ====================
+  {
+    id: 'tv4-t2-c1',
+    grade: 4,
+    semester: 2,
+    index: 1,
+    title: 'Chủ điểm 5: Sống để yêu thương',
+    subtitle: 'Tuần 19 – Tuần 22 · Câu, Chủ ngữ và Vị ngữ · Đoạn văn nêu tình cảm, cảm xúc & Hướng dẫn sử dụng sản phẩm',
+    accent: '#C85A53',
+    lessons: buildG4(2, 'tv4-t2-c1', [
+      [1, 19, 'Hải Thượng Lãn Ông', 8, 'Luyện từ và câu: Câu', 'Tìm hiểu cách viết đoạn văn nêu tình cảm, cảm xúc', ''],
+      [2, 19, 'Vệt phấn trên mặt bàn', 12, '', 'Tìm ý đoạn văn nêu tình cảm về người gần gũi', 'Nói và nghe: Giúp bạn'],
+      [3, 20, 'Ông Bụt đã đến', 16, 'Luyện từ và câu: Hai thành phần chính của câu', 'Viết đoạn văn nêu tình cảm về người gần gũi', ''],
+      [4, 20, 'Quả ngọt cuối mùa', 20, '', 'Tìm ý đoạn văn nêu tình cảm về nhân vật văn học', 'Đọc mở rộng'],
+      [5, 21, 'Tờ báo tường của tôi', 24, 'Luyện từ và câu: Luyện tập về chủ ngữ', 'Viết đoạn văn nêu tình cảm về nhân vật văn học', ''],
+      [6, 21, 'Tiếng ru', 28, '', 'Trả bài viết đoạn văn nêu tình cảm', 'Kể chuyện: Bài học quý'],
+      [7, 22, 'Con muốn làm một cái cây', 31, 'Luyện từ và câu: Luyện tập về vị ngữ', 'Tìm hiểu cách viết hướng dẫn sử dụng sản phẩm', ''],
+      [8, 22, 'Trên khóm tre đầu ngõ', 35, '', 'Viết hướng dẫn sử dụng một sản phẩm', 'Đọc mở rộng'],
+    ]),
+  },
+  {
+    id: 'tv4-t2-c2',
+    grade: 4,
+    semester: 2,
+    index: 2,
+    title: 'Chủ điểm 6: Uống nước nhớ nguồn',
+    subtitle: 'Tuần 23 – Tuần 27 · Trạng ngữ (thời gian, nơi chốn, nguyên nhân, mục đích) · Tự hào nguồn cội Lạc Hồng',
+    accent: '#B5651D',
+    lessons: buildG4(2, 'tv4-t2-c2', [
+      [9, 23, 'Sự tích con Rồng cháu Tiên', 40, 'Luyện từ và câu: Luyện tập hai thành phần chính của câu', 'Lập dàn ý cho bài văn kể lại câu chuyện', ''],
+      [10, 23, 'Cảm xúc Trường Sa', 44, '', 'Viết bài văn kể lại một câu chuyện', 'Nói và nghe: Những tấm gương sáng'],
+      [11, 24, 'Sáng tháng Năm', 48, 'Luyện từ và câu: Trạng ngữ', 'Trả bài văn kể lại một câu chuyện', ''],
+      [12, 24, 'Chàng trai làng Phù Ủng', 51, '', 'Viết đoạn văn nêu ý kiến', 'Đọc mở rộng'],
+      [13, 25, 'Vườn của ông tôi', 55, 'Luyện từ và câu: Trạng ngữ chỉ thời gian, nơi chốn', 'Trả bài viết đoạn văn nêu ý kiến', ''],
+      [14, 25, 'Trong lời mẹ hát', 59, '', 'Lập dàn ý cho bài văn thuật lại một sự việc', 'Nói và nghe: Truyền thống Uống nước nhớ nguồn'],
+      [15, 26, 'Người thầy đầu tiên của bố tôi', 63, 'Luyện từ và câu: Trạng ngữ chỉ nguyên nhân, mục đích', 'Viết bài văn thuật lại một sự việc', ''],
+      [16, 26, 'Ngựa biên phòng', 67, 'Ôn tập & Đánh giá giữa HK2', 'Trả bài văn thuật lại một sự việc', 'Đọc mở rộng'],
+    ]),
+  },
+  {
+    id: 'tv4-t2-c3',
+    grade: 4,
+    semester: 2,
+    index: 3,
+    title: 'Chủ điểm 7: Quê hương trong tôi',
+    subtitle: 'Tuần 28 – Tuần 31 · Trạng ngữ chỉ phương tiện, Dấu ngoặc kép, Dấu ngoặc đơn · Bài văn miêu tả cây cối',
+    accent: '#2B8A6E',
+    lessons: buildG4(2, 'tv4-t2-c3', [
+      [17, 28, 'Cây đa quê hương', 80, 'Luyện từ và câu: Trạng ngữ chỉ phương tiện', 'Tìm hiểu cách viết bài văn miêu tả cây cối', ''],
+      [18, 28, 'Bước mùa xuân', 85, '', 'Tìm hiểu cách viết bài văn miêu tả cây cối (tiếp)', 'Nói và nghe: Những miền quê yêu dấu'],
+      [19, 29, 'Đi hội Chùa Hương', 89, 'Luyện từ và câu: Dấu ngoặc kép', 'Quan sát cây cối', ''],
+      [20, 29, 'Chiều ngoại ô', 93, '', 'Luyện viết đoạn văn miêu tả cây cối', 'Đọc mở rộng'],
+      [21, 30, 'Những cánh buồm', 98, 'Luyện từ và câu: Dấu ngoặc đơn', 'Luyện viết mở bài, kết bài miêu tả cây cối', ''],
+      [22, 30, 'Cái cầu', 102, '', 'Lập dàn ý cho bài văn miêu tả cây cối', 'Kể chuyện: Về quê ngoại'],
+      [23, 31, 'Đường đi Sa Pa', 106, 'Luyện từ và câu: Luyện tập viết tên cơ quan, tổ chức', 'Viết bài văn miêu tả cây cối', ''],
+      [24, 31, 'Quê ngoại', 109, '', 'Trả bài văn miêu tả cây cối', 'Đọc mở rộng'],
+    ]),
+  },
+  {
+    id: 'tv4-t2-c4',
+    grade: 4,
+    semester: 2,
+    index: 4,
+    title: 'Chủ điểm 8: Vì một thế giới bình yên',
+    subtitle: 'Tuần 32 – Tuần 35 · Lựa chọn từ ngữ, Ôn tập dấu câu · Bảo vệ động vật, cuộc sống xanh & Ôn tập cuối năm',
+    accent: '#2B7A78',
+    lessons: buildG4(2, 'tv4-t2-c4', [
+      [25, 32, 'Khu bảo tồn động vật hoang dã Ngô-rông-gô-rô', 113, 'Luyện từ và câu: Lựa chọn từ ngữ', 'Viết đoạn văn tưởng tượng', ''],
+      [26, 32, 'Ngôi nhà của yêu thương', 117, '', 'Trả bài viết đoạn văn tưởng tượng', 'Nói và nghe: Chung tay bảo vệ động vật'],
+      [27, 33, 'Băng tan', 120, 'Luyện từ và câu: Luyện tập lựa chọn từ ngữ', 'Viết đoạn văn tưởng tượng', ''],
+      [28, 33, 'Chuyến du lịch thú vị', 123, '', 'Hướng dẫn cách viết thư', 'Đọc mở rộng'],
+      [29, 34, 'Lễ hội ở Nhật Bản', 127, 'Luyện từ và câu: Luyện tập về dấu câu', 'Viết thư', ''],
+      [30, 34, 'Ngày hội', 131, 'Ôn tập & Đánh giá cuối năm học', 'Viết giấy mời', 'Nói và nghe: Cuộc sống xanh'],
+    ]),
+  },
+];

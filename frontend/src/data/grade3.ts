@@ -1,0 +1,196 @@
+import type { Chapter, LessonItem, SkillTag } from '../types/vietnamese';
+
+type G3Spec = [
+  num: number,
+  week: number,
+  title: string,
+  page: number,
+  spelling: string,
+  grammar: string,
+  writing: string,
+  speaking: string,
+  writingChar?: string,
+];
+
+function buildG3(semester: 1 | 2, chapterId: string, specs: G3Spec[]): LessonItem[] {
+  return specs.map(([num, week, title, page, spellingFocus, grammarFocus, writingFocus, speakingFocus, writingChar]) => {
+    const skills: SkillTag[] = ['tap-doc', 'chinh-ta'];
+    if (grammarFocus) skills.push('luyen-tu-cau');
+    if (writingFocus) skills.push('tap-lam-van');
+    if (speakingFocus) skills.push('noi-nghe');
+    if (writingChar) skills.push('tap-viet');
+    return {
+      id: `tv3-t${semester}-b${String(num).padStart(2, '0')}`,
+      grade: 3,
+      semester,
+      chapterId,
+      week,
+      lessonNumber: `Bài ${num}`,
+      title,
+      page,
+      readingTitle: title,
+      spellingFocus,
+      grammarFocus: grammarFocus || undefined,
+      writingFocus: writingFocus || undefined,
+      speakingFocus: speakingFocus || undefined,
+      writingChar: writingChar || 'A',
+      skills,
+    };
+  });
+}
+
+export const GRADE3_CHAPTERS: Chapter[] = [
+  // ==================== TẬP 1 ====================
+  {
+    id: 'tv3-t1-c1',
+    grade: 3,
+    semester: 1,
+    index: 1,
+    title: 'Chủ điểm 1: Những trải nghiệm thú vị',
+    subtitle: 'Tuần 1 – Tuần 4 · Ôn chính tả c/k, g/gh, ng/ngh, ch/tr · Từ loại & Dấu hai chấm',
+    accent: '#D95D39',
+    lessons: buildG3(1, 'tv3-t1-c1', [
+      [1, 1, 'Ngày gặp lại', 10, 'Nghe – viết: Em yêu mùa hè · Phân biệt c/k', '', '', 'Nói và nghe: Mùa hè của em'],
+      [2, 1, 'Về thăm quê', 13, 'Ôn chữ viết hoa A, Ă, Â', 'Từ ngữ chỉ sự vật, hoạt động; Câu giới thiệu, câu nêu hoạt động', 'Viết tin nhắn', '', 'A'],
+      [3, 2, 'Cánh rừng trong nắng', 17, 'Nghe – viết: Cánh rừng trong nắng · Phân biệt g/gh', '', '', 'Kể chuyện: Sự tích loài hoa của mùa hạ'],
+      [4, 2, 'Lần đầu ra biển', 21, 'Luyện đọc mở rộng', 'Từ ngữ chỉ đặc điểm; Câu nêu đặc điểm', 'Viết đoạn văn kể lại hoạt động đã làm cùng người thân', ''],
+      [5, 3, 'Nhật kí tập bơi', 26, 'Nghe – viết: Mặt trời nhỏ · Phân biệt ng/ngh', '', '', 'Nói và nghe: Một buổi tập luyện'],
+      [6, 3, 'Tập nấu ăn', 30, 'Ôn chữ viết hoa B, C', 'Từ ngữ chỉ hoạt động; Câu nêu hoạt động', 'Viết đoạn văn nêu các bước làm một món ăn', '', 'B'],
+      [7, 4, 'Mùa hè lấp lánh', 34, 'Nghe – viết: Mùa hè lấp lánh · Phân biệt ch/tr, v/d', '', '', 'Kể chuyện: Chó đốm con và mặt trời'],
+      [8, 4, 'Tạm biệt mùa hè', 38, 'Luyện đọc mở rộng', 'Mở rộng vốn từ mùa hè; Dấu chấm, dấu hai chấm', 'Viết đoạn văn nêu tình cảm, cảm xúc đối với một người bạn', ''],
+    ]),
+  },
+  {
+    id: 'tv3-t1-c2',
+    grade: 3,
+    semester: 1,
+    index: 2,
+    title: 'Chủ điểm 2: Cổng trường rộng mở',
+    subtitle: 'Tuần 5 – Tuần 9 · Câu kể, câu hỏi, câu cảm · Viết đơn xin vào Đội & Thông báo',
+    accent: '#2B8A6E',
+    lessons: buildG3(1, 'tv3-t1-c2', [
+      [9, 5, 'Đi học vui sao', 43, 'Nhớ – viết: Đi học vui sao · Phân biệt s/x, hỏi/ngã', '', '', 'Nói và nghe: Tới lớp, tới trường'],
+      [10, 5, 'Con đường đến trường', 46, 'Ôn chữ viết hoa D, Đ', 'Từ ngữ chỉ đặc điểm; Câu nêu đặc điểm', 'Viết đoạn văn nêu tình cảm đối với một người em yêu quý', '', 'D'],
+      [11, 6, 'Lời giải toán đặc biệt', 50, 'Nghe – viết: Lời giải toán đặc biệt · Phân biệt r/d/gi, an/ang', '', '', 'Kể chuyện: Đội viên tương lai'],
+      [12, 6, 'Bài tập làm văn', 54, 'Luyện đọc mở rộng', 'Mở rộng vốn từ nhà trường; Câu hỏi', 'Điền thông tin vào mẫu đơn xin vào Đội', ''],
+      [13, 7, 'Bàn tay cô giáo', 59, 'Nghe – viết: Nghe thầy đọc thơ · Phân biệt l/n, ăn/ăng', '', '', 'Nói và nghe: Một giờ học thú vị'],
+      [14, 7, 'Cuộc họp của chữ viết', 62, 'Ôn chữ viết hoa E, Ê', 'Câu kể; Các dấu kết thúc câu', 'Viết đoạn văn giới thiệu về bản thân', '', 'E'],
+      [15, 8, 'Thư viện', 66, 'Nghe – viết: Thư viện · Phân biệt ch/tr, ân/âng', '', '', 'Kể chuyện: Mặt trời mọc ở đằng… tây!'],
+      [16, 8, 'Ngày em vào Đội', 70, 'Luyện đọc mở rộng & Ôn tập giữa HK1', 'Mở rộng vốn từ thư viện; Câu cảm', 'Viết thông báo', ''],
+    ]),
+  },
+  {
+    id: 'tv3-t1-c3',
+    grade: 3,
+    semester: 1,
+    index: 3,
+    title: 'Chủ điểm 3: Mái nhà yêu thương',
+    subtitle: 'Tuần 10 – Tuần 13 · Câu khiến, dấu hai chấm, biện pháp so sánh · Tả đồ vật & ngôi nhà',
+    accent: '#C85A53',
+    lessons: buildG3(1, 'tv3-t1-c3', [
+      [17, 10, 'Ngưỡng cửa', 82, 'Nghe – viết: Đồ đạc trong nhà · Phân biệt iêu/ươu, en/eng', '', '', 'Kể chuyện: Sự tích nhà sàn'],
+      [18, 10, 'Món quà đặc biệt', 86, 'Ôn chữ viết hoa G, H', 'Từ ngữ chỉ đặc điểm; Câu khiến', 'Viết đoạn văn tả đồ vật', '', 'G'],
+      [19, 11, 'Khi cả nhà bé tí', 90, 'Nghe – viết: Khi cả nhà bé tí · Phân biệt iu/ưu, iên/iêng', '', '', 'Nói và nghe: Những người yêu thương'],
+      [20, 11, 'Trò chuyện cùng mẹ', 93, 'Luyện đọc mở rộng', 'Mở rộng vốn từ người thân; Dấu hai chấm', 'Viết đoạn văn tả ngôi nhà của mình', ''],
+      [21, 12, 'Tia nắng bé nhỏ', 97, 'Nghe – viết: Kho sách của ông bà · Phân biệt s/x, uôn/uông', '', '', 'Kể chuyện: Tia nắng bé nhỏ'],
+      [22, 12, 'Để cháu nắm tay ông', 100, 'Ôn chữ viết hoa I, K', 'Từ ngữ chỉ hoạt động, đặc điểm; Câu kể', 'Viết đoạn văn nêu tình cảm, cảm xúc đối với người thân', '', 'K'],
+      [23, 13, 'Tôi yêu em tôi', 104, 'Nghe – viết: Tôi yêu em tôi · Phân biệt r/d/gi, ươn/ương', '', '', 'Nói và nghe: Tình cảm anh chị em'],
+      [24, 13, 'Bạn nhỏ trong nhà', 107, 'Luyện đọc mở rộng', 'Mở rộng vốn từ bạn trong nhà; Biện pháp so sánh', 'Viết đoạn văn tả đồ vật', ''],
+    ]),
+  },
+  {
+    id: 'tv3-t1-c4',
+    grade: 3,
+    semester: 1,
+    index: 4,
+    title: 'Chủ điểm 4: Cộng đồng gắn bó',
+    subtitle: 'Tuần 14 – Tuần 18 · Từ trái nghĩa, biện pháp so sánh · Viết thư & Ôn tập cuối HK1',
+    accent: '#2D7DD2',
+    lessons: buildG3(1, 'tv3-t1-c4', [
+      [25, 14, 'Những bậc đá chạm mây', 112, 'Nghe – viết: Những bậc đá chạm mây · Phân biệt ch/tr, ăn/ăng', '', '', 'Kể chuyện: Những bậc đá chạm mây'],
+      [26, 14, 'Đi tìm mặt trời', 116, 'Ôn chữ viết hoa L', 'Từ trái nghĩa; Câu khiến', 'Viết đoạn văn nêu lí do thích/không thích nhân vật', '', 'L'],
+      [27, 15, 'Những chiếc áo ấm', 120, 'Nghe – viết: Trong vườn · Phân biệt l/n, dấu hỏi/ngã', '', '', 'Nói và nghe: Thêm sức thêm tài'],
+      [28, 15, 'Con đường của bé', 124, 'Luyện đọc mở rộng', 'Mở rộng vốn từ nghề nghiệp; Câu hỏi', 'Viết đoạn văn nêu lí do thích/không thích một nhân vật', ''],
+      [29, 16, 'Ngôi nhà trong cỏ', 129, 'Nghe – viết: Gió · Phân biệt s/x, ao/au', '', '', 'Kể chuyện: Hàng xóm của tắc kè'],
+      [30, 16, 'Những ngọn hải đăng', 133, 'Ôn chữ viết hoa M, N', 'Từ chỉ sự vật, hoạt động; Hỏi – đáp về sự vật, hoạt động', 'Viết thư', '', 'M'],
+      [31, 17, 'Người làm đồ chơi', 137, 'Nghe – viết: Người làm đồ chơi · Viết phiếu mượn sách', '', '', 'Kể chuyện: Người làm đồ chơi'],
+      [32, 17, 'Cây bút thần', 140, 'Ôn tập & Đánh giá cuối HK1', 'Mở rộng vốn từ thành thị, nông thôn; Biện pháp so sánh', 'Viết thư và phong bì thư', ''],
+    ]),
+  },
+
+  // ==================== TẬP 2 ====================
+  {
+    id: 'tv3-t2-c1',
+    grade: 3,
+    semester: 2,
+    index: 1,
+    title: 'Chủ điểm 5: Những sắc màu thiên nhiên',
+    subtitle: 'Tuần 19 – Tuần 22 · Từ có nghĩa giống nhau, So sánh · Đặt câu hỏi Khi nào?, Ở đâu?',
+    accent: '#2B8A6E',
+    lessons: buildG3(2, 'tv3-t2-c1', [
+      [1, 19, 'Bầu trời', 8, 'Nghe – viết: Buổi sáng · Phân biệt ch/tr, at/ac', '', '', 'Nói và nghe: Bầu trời trong mắt em'],
+      [2, 19, 'Mưa', 11, 'Ôn chữ viết hoa O, Ô, Ơ', 'Mở rộng vốn từ hiện tượng tự nhiên; Câu cảm, câu khiến', 'Viết đoạn văn kể diễn biến hoạt động ngoài trời', '', 'O'],
+      [3, 20, 'Cóc kiện Trời', 15, 'Nghe – viết: Trăng trên biển · Phân biệt s/x, at/ac', '', '', 'Kể chuyện: Cóc kiện Trời'],
+      [4, 20, 'Những cái tên đáng yêu', 19, 'Luyện đọc mở rộng', 'Từ ngữ có nghĩa giống nhau; Đặt câu hỏi Khi nào?', 'Viết đoạn văn kể hoạt động quan sát trong tranh', ''],
+      [5, 21, 'Ngày hội rừng xanh', 23, 'Nghe – viết: Chim chích bông · Viết hoa địa lí · Phân biệt iêu/ươu, at/ac', '', '', 'Nói và nghe: Rừng'],
+      [6, 21, 'Cây gạo', 27, 'Ôn chữ viết hoa Q, G', 'Biện pháp so sánh; Đặt và trả lời câu hỏi Ở đâu?', 'Viết đoạn văn nêu tình cảm về cảnh vật thiên nhiên', '', 'Q'],
+      [7, 22, 'Mặt trời xanh của tôi', 32, 'Nhớ – viết: Mặt trời xanh của tôi · Phân biệt r/d/gi, in/inh', '', '', 'Kể chuyện: Sự tích hoa mào gà'],
+      [8, 22, 'Bầy voi rừng Trường Sơn', 35, 'Luyện đọc mở rộng', 'Mở rộng vốn từ núi rừng; Đặt câu hỏi Ở đâu?, Khi nào?', 'Viết đoạn văn nêu tình cảm về cảnh vật yêu thích', ''],
+    ]),
+  },
+  {
+    id: 'tv3-t2-c2',
+    grade: 3,
+    semester: 2,
+    index: 2,
+    title: 'Chủ điểm 6: Bài học từ cuộc sống',
+    subtitle: 'Tuần 23 – Tuần 27 · Dấu gạch ngang, dấu ngoặc kép · Câu hỏi Bằng gì? · Viết thư điện tử',
+    accent: '#E07A2F',
+    lessons: buildG3(2, 'tv3-t2-c2', [
+      [9, 23, 'Lời kêu gọi toàn dân tập thể dục', 41, 'Nghe – viết: Lời kêu gọi toàn dân tập thể dục · Phân biệt l/n, hỏi/ngã', '', '', 'Nói và nghe: Học từ bạn'],
+      [10, 23, 'Quả hồng của thỏ con', 44, 'Ôn chữ viết hoa R, G', 'Từ ngữ có nghĩa giống nhau; Dấu gạch ngang', 'Viết đoạn văn nêu lí do thích/không thích nhân vật', '', 'R'],
+      [11, 24, 'Chuyện bên cửa sổ', 48, 'Nghe – viết: Chuyện bên cửa sổ · Phân biệt iu/ưu, im/iêm', '', '', 'Kể chuyện: Cậu bé đánh giày'],
+      [12, 24, 'Tay trái và tay phải', 51, 'Luyện đọc mở rộng', 'Dấu ngoặc kép; Đặt và trả lời câu hỏi Bằng gì?', 'Viết đoạn văn nêu lí do thích/không thích nhân vật', ''],
+      [13, 25, 'Mèo đi câu cá', 55, 'Nghe – viết: Bài học của gấu · Phân biệt s/x, v/d', '', '', 'Nói và nghe: Cùng vui làm việc'],
+      [14, 25, 'Học nghề', 58, 'Ôn chữ viết hoa T, U, Ư', 'Dấu gạch ngang, dấu ngoặc kép', 'Viết đoạn văn về ước mơ của em', '', 'T'],
+      [15, 26, 'Ngày như thế nào là đẹp?', 62, 'Nghe – viết: Ngày như thế nào là đẹp? · Phân biệt r/d/gi, hỏi/ngã', '', '', 'Kể chuyện: Ngày như thế nào là đẹp?'],
+      [16, 26, 'A lô, tớ đây', 66, 'Ôn tập giữa HK2', 'Mở rộng vốn từ giao tiếp; Câu kể, câu hỏi', 'Viết thư điện tử', ''],
+    ]),
+  },
+  {
+    id: 'tv3-t2-c3',
+    grade: 3,
+    semester: 2,
+    index: 3,
+    title: 'Chủ điểm 7: Đất nước ngàn năm',
+    subtitle: 'Tuần 28 – Tuần 31 · Vẻ đẹp Sông Hương, Hai Bà Trưng, Bác Hồ · So sánh & Dấu ngoặc kép',
+    accent: '#C85A53',
+    lessons: buildG3(2, 'tv3-t2-c3', [
+      [17, 28, 'Đất nước là gì?', 80, 'Nghe – viết: Bản em · Phân biệt ch/tr, ươc/ươt', '', '', 'Nói và nghe: Cảnh đẹp đất nước'],
+      [18, 28, 'Núi quê tôi', 83, 'Ôn chữ viết hoa V, X', 'Từ ngữ có nghĩa giống nhau; Biện pháp so sánh', 'Viết đoạn văn nêu tình cảm về cảnh vật quê hương', '', 'V'],
+      [19, 29, 'Sông Hương', 87, 'Nghe – viết: Chợ Hòn Gai · Viết hoa tên riêng địa lí', '', '', 'Kể chuyện: Sơn Tinh, Thuỷ Tinh'],
+      [20, 29, 'Tiếng nước mình', 91, 'Luyện đọc mở rộng', 'Mở rộng vốn từ đất nước; Câu cảm, câu khiến', 'Viết đoạn văn nêu tình cảm về một cảnh đẹp đất nước', ''],
+      [21, 30, 'Nhà rông', 95, 'Nghe – viết: Nhà rông · Phân biệt s/x, dấu hỏi/ngã', '', '', 'Nói và nghe: Quê hương em'],
+      [22, 30, 'Sự tích Ông Đùng, Bà Đùng', 98, 'Ôn chữ viết hoa L', 'Dấu ngoặc kép, dấu gạch ngang', 'Viết đoạn văn nêu lí do yêu thích nhân vật', '', 'L'],
+      [23, 31, 'Hai Bà Trưng', 102, 'Nghe – viết: Hai Bà Trưng · Phân biệt ch/tr, ai/ay', '', '', 'Kể chuyện: Hai Bà Trưng'],
+      [24, 31, 'Cùng Bác qua suối', 106, 'Luyện đọc mở rộng', 'Mở rộng vốn từ lễ hội; Dấu ngoặc kép, dấu gạch ngang', 'Viết đoạn văn về một nhân vật yêu thích', ''],
+    ]),
+  },
+  {
+    id: 'tv3-t2-c4',
+    grade: 3,
+    semester: 2,
+    index: 4,
+    title: 'Chủ điểm 8: Trái Đất của chúng mình',
+    subtitle: 'Tuần 32 – Tuần 35 · Viết hoa tên riêng nước ngoài · Câu hỏi Để làm gì? · Viết bản tin & Ôn tập',
+    accent: '#2B7A78',
+    lessons: buildG3(2, 'tv3-t2-c4', [
+      [25, 32, 'Ngọn lửa Ô-lim-pích', 111, 'Nghe – viết: Ngọn lửa Ô-lim-pích · Viết hoa tên riêng nước ngoài', '', '', 'Kể chuyện: Đất quý, đất yêu'],
+      [26, 32, 'Rô-bốt ở quanh ta', 114, 'Ôn chữ hoa A, Ă, Â, Q (kiểu 2)', 'Dấu hai chấm, dấu phẩy; Đặt câu hỏi Để làm gì?', 'Viết bản tin', '', 'Q'],
+      [27, 33, 'Thư của ông Trái Đất gửi các bạn nhỏ', 118, 'Nghe – viết: Em nghĩ về Trái Đất · Phân biệt r/d/gi, hỏi/ngã', '', '', 'Nói và nghe: Môi trường của chúng ta'],
+      [28, 33, 'Những điều nhỏ tớ làm cho Trái Đất', 122, 'Luyện đọc mở rộng', 'Ôn tập các dấu câu và các kiểu câu đã học', 'Viết đoạn văn kể việc làm bảo vệ môi trường', ''],
+      [29, 34, 'Bác sĩ Y-éc-xanh', 126, 'Nghe – viết: Bác sĩ Y-éc-xanh · Viết hoa tên riêng nước ngoài', '', '', 'Nói và nghe: Người nổi tiếng'],
+      [30, 34, 'Một mái nhà chung', 130, 'Ôn chữ hoa M, N, V (kiểu 2) & Ôn tập cuối năm', 'Mở rộng vốn từ về Trái Đất; Ôn tập các kiểu câu đã học', 'Viết đoạn văn tả bức tranh về Trái Đất', '', 'V'],
+    ]),
+  },
+];
