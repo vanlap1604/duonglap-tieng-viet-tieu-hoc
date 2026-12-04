@@ -149,6 +149,7 @@ export interface AppState {
 
 export type ActiveTab =
   | 'home'
+  | 'lectures'
   | 'lesson'
   | 'practice'
   | 'writing'

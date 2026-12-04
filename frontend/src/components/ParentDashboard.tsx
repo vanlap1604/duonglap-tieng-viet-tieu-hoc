@@ -109,11 +109,11 @@ export function ParentDashboard({
     return (
       <div className="paper-card" style={{ maxWidth: 460, margin: '24px auto', textAlign: 'center' }}>
         <ShieldCheck size={38} color="var(--brand-primary)" />
-        <h1 style={{ margin: '10px 0 6px', fontSize: 22, fontWeight: 900 }}>Khóa Bảo Vệ Góc Phụ Huynh</h1>
+        <h1 style={{ margin: '10px 0 6px', fontSize: 22, fontWeight: 800 }}>Khoá Bảo Vệ Góc Phụ Huynh</h1>
         <p style={{ margin: '0 0 16px', fontSize: 14, color: 'var(--ink-secondary)' }}>
           Phụ huynh vui lòng giải phép tính nhanh dưới đây để xem thống kê và cài đặt:
         </p>
-        <div style={{ fontSize: 26, fontWeight: 900, marginBottom: 14, color: 'var(--brand-primary)' }}>
+        <div style={{ fontSize: 26, fontWeight: 800, marginBottom: 14, color: 'var(--brand-primary)' }}>
           {gateNums[0]} × {gateNums[1]} = ?
         </div>
         <form
@@ -144,7 +144,7 @@ export function ParentDashboard({
             }}
           />
           <button type="submit" className="btn btn-primary">
-            <Unlock size={16} /> Mở khóa
+            <Unlock size={16} /> Mở khoá
           </button>
         </form>
         {gateErr && <p style={{ color: 'var(--danger)', fontSize: 13.5, marginTop: 10 }}>{gateErr}</p>}
@@ -160,11 +160,11 @@ export function ParentDashboard({
       <div className="paper-card" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
         <div>
           <div className="hero-kicker">Góc Phụ Huynh & Giáo Viên</div>
-          <h1 style={{ margin: 0, fontSize: 23, fontWeight: 900 }}>Báo Cáo Học Tập Của {profile.name}</h1>
+          <h1 style={{ margin: 0, fontSize: 23, fontWeight: 800 }}>Báo Cáo Học Tập Của {profile.name}</h1>
         </div>
         <button type="button" className="btn btn-soft btn-sm" onClick={onToggleParentGate}>
           {state.parentGateEnabled ? <Lock size={14} /> : <Unlock size={14} />}
-          Khóa phụ huynh: {state.parentGateEnabled ? 'Đang bật' : 'Đang tắt'}
+          Khoá phụ huynh: {state.parentGateEnabled ? 'Đang bật' : 'Đang tắt'}
         </button>
       </div>
 
@@ -172,23 +172,23 @@ export function ParentDashboard({
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 12 }}>
         <div className="card">
           <div style={{ fontSize: 12.5, fontWeight: 700, color: 'var(--ink-secondary)' }}>Bài học đã mở / luyện</div>
-          <div style={{ fontSize: 26, fontWeight: 900, color: 'var(--brand-primary)' }}>
+          <div style={{ fontSize: 26, fontWeight: 800, color: 'var(--brand-primary)' }}>
             {Object.keys(profile.lessonProgress).length}
           </div>
         </div>
         <div className="card">
           <div style={{ fontSize: 12.5, fontWeight: 700, color: 'var(--ink-secondary)' }}>Tỉ lệ trả lời đúng</div>
-          <div style={{ fontSize: 26, fontWeight: 900, color: 'var(--brand-jade)' }}>{avgAccuracy}%</div>
+          <div style={{ fontSize: 26, fontWeight: 800, color: 'var(--brand-jade)' }}>{avgAccuracy}%</div>
         </div>
         <div className="card">
-          <div style={{ fontSize: 12.5, fontWeight: 700, color: 'var(--ink-secondary)' }}>Bài Chính tả / Tập viết</div>
-          <div style={{ fontSize: 26, fontWeight: 900, color: 'var(--brand-sky)' }}>
-            {profile.dictationsCompleted} / {profile.handwritingCompleted}
+          <div style={{ fontSize: 12.5, fontWeight: 700, color: 'var(--ink-secondary)' }}>Bài Chính tả Nghe – Viết</div>
+          <div style={{ fontSize: 26, fontWeight: 800, color: 'var(--brand-sky)' }}>
+            {profile.dictationsCompleted}
           </div>
         </div>
         <div className="card">
           <div style={{ fontSize: 12.5, fontWeight: 700, color: 'var(--ink-secondary)' }}>Bài Tập làm văn đã lưu</div>
-          <div style={{ fontSize: 26, fontWeight: 900, color: 'var(--brand-gold)' }}>{profile.essays.length}</div>
+          <div style={{ fontSize: 26, fontWeight: 800, color: 'var(--brand-gold)' }}>{profile.essays.length}</div>
         </div>
       </div>
 

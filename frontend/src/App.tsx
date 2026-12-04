@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react';
 import { HomeView } from './components/HomeView';
+import { LectureLibraryView } from './components/LectureLibraryView';
 import { LessonPlayerView } from './components/LessonPlayerView';
 import { ParentDashboard } from './components/ParentDashboard';
 import { PracticeView, type PracticeOutcome } from './components/PracticeView';
 import { ProfileModal } from './components/ProfileModal';
 import { RewardsView } from './components/RewardsView';
 import { TopNav } from './components/TopNav';
-import { WorksheetView } from './components/WorksheetView';
+import { WorksheetView, type WorksheetMode } from './components/WorksheetView';
 import { WritingStudioView, type WritingMode } from './components/WritingStudioView';
 import { evaluateUnlockedBadges, updateStreak } from './engine/gamification';
 import {
@@ -52,11 +53,15 @@ export default function App() {
   const [state, setState] = useState<AppState>(() => createInitialState());
   const [loaded, setLoaded] = useState(false);
   const [activeTab, setActiveTab] = useState<ActiveTab>('home');
+  const [lessonReturnTab, setLessonReturnTab] = useState<'home' | 'lectures'>('home');
   const [selectedGrade, setSelectedGrade] = useState<Grade>(1);
   const [activeLesson, setActiveLesson] = useState<LessonItem | null>(null);
   const [practiceConfig, setPracticeConfig] = useState<ActivePracticeConfig | null>(null);
   const [writingLaunch, setWritingLaunch] = useState<{ mode: WritingMode; lesson?: LessonItem }>({
-    mode: 'handwriting',
+    mode: 'dictation',
+  });
+  const [worksheetLaunch, setWorksheetLaunch] = useState<{ mode: WorksheetMode; lesson?: LessonItem }>({
+    mode: 'combined',
   });
   const [showProfileModal, setShowProfileModal] = useState(false);
   const [desktopCaps, setDesktopCaps] = useState<DesktopCapabilities>({
@@ -137,9 +142,10 @@ export default function App() {
     }));
   };
 
-  const handleOpenLesson = (lesson: LessonItem) => {
+  const handleOpenLesson = (lesson: LessonItem, fromTab: 'home' | 'lectures' = 'home') => {
     setActiveLesson(lesson);
     setSelectedGrade(lesson.grade);
+    setLessonReturnTab(fromTab);
     setActiveTab('lesson');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -171,6 +177,7 @@ export default function App() {
 
   const handleStartLessonPractice = (lesson: LessonItem) => {
     const qs = generateLessonQuestions(lesson, 8);
+    setActiveLesson(lesson);
     setPracticeConfig({
       mode: 'lesson',
       grade: lesson.grade,
@@ -259,15 +266,6 @@ export default function App() {
     }
   };
 
-  const handleCompleteHandwriting = () => {
-    mutateActiveProfile((p) => ({
-      ...p,
-      stars: p.stars + 1,
-      xp: p.xp + 12,
-      handwritingCompleted: p.handwritingCompleted + 1,
-    }));
-  };
-
   const handleCompleteDictation = (lesson: LessonItem, accuracy: number) => {
     const stars = accuracy >= 90 ? 3 : accuracy >= 75 ? 2 : 1;
     mutateActiveProfile((p) => ({
@@ -307,6 +305,13 @@ export default function App() {
       ...p,
       essays: p.essays.filter((e) => e.id !== id),
     }));
+  };
+
+  const handleOpenHandwritingA4 = (lesson?: LessonItem) => {
+    if (lesson) setSelectedGrade(lesson.grade);
+    setWorksheetLaunch({ mode: 'handwriting-a4', lesson });
+    setActiveTab('worksheet');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const handleCreateProfile = (name: string, grade: Grade, avatar: AvatarId) => {
@@ -353,17 +358,29 @@ export default function App() {
             selectedGrade={selectedGrade}
             onSelectGrade={setSelectedGrade}
             profile={activeProfile}
-            onOpenLesson={handleOpenLesson}
+            onOpenLesson={(l) => handleOpenLesson(l, 'home')}
             onStartExam={handleStartGradeExam}
             onOpenWriting={(g) => {
               setSelectedGrade(g);
-              setWritingLaunch({ mode: g === 1 ? 'handwriting' : 'dictation' });
+              setWritingLaunch({ mode: 'dictation' });
               setActiveTab('writing');
             }}
             onOpenWorksheet={(g) => {
               setSelectedGrade(g);
+              setWorksheetLaunch({ mode: 'combined' });
               setActiveTab('worksheet');
             }}
+          />
+        )}
+
+        {activeTab === 'lectures' && (
+          <LectureLibraryView
+            selectedGrade={selectedGrade}
+            onSelectGrade={setSelectedGrade}
+            profile={activeProfile}
+            speechRate={state.speechRate}
+            onOpenLesson={(l) => handleOpenLesson(l, 'lectures')}
+            onStartPractice={handleStartLessonPractice}
           />
         )}
 
@@ -373,14 +390,15 @@ export default function App() {
             progress={activeProfile.lessonProgress[activeLesson.id]}
             speechRate={state.speechRate}
             onChangeSpeechRate={(rate) => setState((prev) => ({ ...prev, speechRate: rate }))}
-            onBack={() => setActiveTab('home')}
-            onSelectLesson={handleOpenLesson}
+            onBack={() => setActiveTab(lessonReturnTab)}
+            onSelectLesson={(l) => handleOpenLesson(l, lessonReturnTab)}
             onMarkRead={handleMarkLessonRead}
             onStartPractice={handleStartLessonPractice}
             onJumpToWriting={(lesson, mode) => {
               setWritingLaunch({ mode, lesson });
               setActiveTab('writing');
             }}
+            onOpenHandwritingA4={(lesson) => handleOpenHandwritingA4(lesson)}
           />
         )}
 
@@ -405,7 +423,8 @@ export default function App() {
             initialLesson={writingLaunch.lesson}
             soundEnabled={state.soundEnabled}
             savedEssays={activeProfile.essays}
-            onCompleteHandwriting={handleCompleteHandwriting}
+            onBack={() => setActiveTab('home')}
+            onOpenHandwritingA4={(lesson) => handleOpenHandwritingA4(lesson)}
             onCompleteDictation={handleCompleteDictation}
             onSaveEssay={handleSaveEssay}
             onDeleteEssay={handleDeleteEssay}
@@ -413,7 +432,12 @@ export default function App() {
         )}
 
         {activeTab === 'worksheet' && (
-          <WorksheetView initialGrade={selectedGrade} studentName={activeProfile.name} />
+          <WorksheetView
+            initialGrade={selectedGrade}
+            initialMode={worksheetLaunch.mode}
+            initialLesson={worksheetLaunch.lesson}
+            studentName={activeProfile.name}
+          />
         )}
 
         {activeTab === 'rewards' && <RewardsView profile={activeProfile} />}

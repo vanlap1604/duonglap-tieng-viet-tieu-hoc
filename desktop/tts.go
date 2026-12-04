@@ -20,7 +20,7 @@ import (
 
 const (
 	ttsMaxInputRunes = 4000
-	ttsChunkMaxRunes = 165
+	ttsChunkMaxRunes = 150
 )
 
 type ttsRequest struct {
@@ -110,7 +110,7 @@ func stripLeadingID3v2(mp3 []byte) []byte {
 func fetchVietnameseTTSChunk(ctx context.Context, client *http.Client, chunk string, speed float64) ([]byte, error) {
 	escaped := url.QueryEscape(chunk)
 	if speed <= 0.4 || speed > 1.2 {
-		speed = 0.92
+		speed = 0.88
 	}
 	speedStr := fmt.Sprintf("%.2f", speed)
 	endpoints := []string{
@@ -161,10 +161,10 @@ func synthesizeVietnameseNorthFemale(ctx context.Context, cacheDir string, text 
 		cleaned = cleaned[:cut]
 	}
 	if speed <= 0.4 || speed > 1.2 {
-		speed = 0.92
+		speed = 0.88
 	}
 
-	hashSum := sha256.Sum256([]byte(fmt.Sprintf("vi-VN-north-female-v2:%.2f:%s", speed, cleaned)))
+	hashSum := sha256.Sum256([]byte(fmt.Sprintf("vi-VN-north-female-v3:%.2f:%s", speed, cleaned)))
 	cacheKey := hex.EncodeToString(hashSum[:16])
 	cachePath := filepath.Join(cacheDir, cacheKey+".mp3")
 

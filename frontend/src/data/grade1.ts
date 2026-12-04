@@ -297,9 +297,9 @@ export const GRADE1_CHAPTERS: Chapter[] = [
     subtitle: 'Kĩ năng tự bảo vệ bản thân, giữ vệ sinh, lễ phép và chấp hành an toàn giao thông',
     accent: '#2D7DD2',
     lessons: buildGrade1T2Lessons('tv1-t2-c4', [
-      ['c4-b1', 'Bài 1', 'Rửa tay trước khi ăn', 64, ['rửa tay', 'xà phòng', 'sạch sẽ', 'sức khỏe'], 'Phân biệt r/d/gi, s/x'],
+      ['c4-b1', 'Bài 1', 'Rửa tay trước khi ăn', 64, ['rửa tay', 'xà phòng', 'sạch sẽ', 'sức khoẻ'], 'Phân biệt r/d/gi, s/x'],
       ['c4-b2', 'Bài 2', 'Lời chào', 68, ['lời chào', 'lễ phép', 'kính trọng', 'vui tươi'], 'Phân biệt l/n, ch/tr'],
-      ['c4-b3', 'Bài 3', 'Khi mẹ vắng nhà', 70, ['vắng nhà', 'cẩn thận', 'khóa cửa', 'an toàn'], 'Phân biệt c/k, ng/ngh'],
+      ['c4-b3', 'Bài 3', 'Khi mẹ vắng nhà', 70, ['vắng nhà', 'cẩn thận', 'khoá cửa', 'an toàn'], 'Phân biệt c/k, ng/ngh'],
       ['c4-b4', 'Bài 4', 'Nếu không may bị lạc', 74, ['bị lạc', 'bình tĩnh', 'nhớ số điện thoại', 'công an'], 'Phân biệt l/n, ac/at'],
       ['c4-b5', 'Bài 5', 'Đèn giao thông', 78, ['đèn đỏ', 'đèn xanh', 'đèn vàng', 'giao thông'], 'Phân biệt d/gi, en/eng'],
     ]),

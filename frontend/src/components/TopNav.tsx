@@ -1,14 +1,13 @@
 import {
-  Award,
   BookOpen,
-  FileText,
   Flame,
+  GraduationCap,
   Maximize2,
   Minimize2,
   Minus,
-  PenTool,
   ShieldCheck,
   Star,
+  Trophy,
   Volume2,
   VolumeX,
   X,
@@ -44,13 +43,22 @@ export function TopNav({
   onToggleMaximize,
   onCloseWindow,
 }: TopNavProps) {
-  const navItems: Array<{ id: ActiveTab; label: string; icon: React.ReactNode }> = [
-    { id: 'home', label: 'Sách Giáo Khoa', icon: <BookOpen size={16} /> },
-    { id: 'writing', label: 'Tập Viết & Làm Văn', icon: <PenTool size={16} /> },
-    { id: 'worksheet', label: 'In Phiếu A4', icon: <FileText size={16} /> },
-    { id: 'rewards', label: 'Thành Tích', icon: <Award size={16} /> },
-    { id: 'parent', label: 'Phụ Huynh', icon: <ShieldCheck size={16} /> },
+  const navItems: Array<{ id: 'home' | 'lectures' | 'rewards' | 'parent'; label: string; icon: React.ReactNode }> = [
+    { id: 'home', label: 'Học tập', icon: <BookOpen size={16} /> },
+    { id: 'lectures', label: 'Bài giảng', icon: <GraduationCap size={16} /> },
+    { id: 'rewards', label: 'Phần thưởng', icon: <Trophy size={16} /> },
+    { id: 'parent', label: 'Phụ huynh', icon: <ShieldCheck size={16} /> },
   ];
+
+  const isTabActive = (id: 'home' | 'lectures' | 'rewards' | 'parent') => {
+    if (id === 'home') {
+      return activeTab === 'home' || activeTab === 'practice' || activeTab === 'writing' || activeTab === 'worksheet';
+    }
+    if (id === 'lectures') {
+      return activeTab === 'lectures' || activeTab === 'lesson';
+    }
+    return activeTab === id;
+  };
 
   return (
     <header className="top-nav no-print">
@@ -64,22 +72,18 @@ export function TopNav({
         </button>
 
         <nav className="nav-links" aria-label="Điều hướng chính">
-          {navItems.map((item) => {
-            const isCurrent =
-              activeTab === item.id || (item.id === 'home' && (activeTab === 'lesson' || activeTab === 'practice'));
-            return (
-              <button
-                key={item.id}
-                id={`nav-tab-${item.id}`}
-                type="button"
-                className={`nav-tab ${isCurrent ? 'active' : ''}`}
-                onClick={() => onSelectTab(item.id)}
-              >
-                {item.icon}
-                <span>{item.label}</span>
-              </button>
-            );
-          })}
+          {navItems.map((item) => (
+            <button
+              key={item.id}
+              id={`nav-tab-${item.id}`}
+              type="button"
+              className={`nav-tab ${isTabActive(item.id) ? 'active' : ''}`}
+              onClick={() => onSelectTab(item.id)}
+            >
+              {item.icon}
+              <span>{item.label}</span>
+            </button>
+          ))}
         </nav>
 
         <div className="nav-right">

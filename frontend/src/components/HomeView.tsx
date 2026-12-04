@@ -94,7 +94,7 @@ export function HomeView({
           <p className="hero-desc">
             Trọn bộ <strong>5 khối lớp</strong> · <strong>{ALL_CHAPTERS.length} chương/chủ điểm</strong> ·{' '}
             <strong>{ALL_LESSONS.length} bài học</strong> bám sát từng trang SGK Tiếng Việt mới nhất — kèm giọng đọc nữ
-            miền Bắc, bảng tập viết ô li, nghe – viết chính tả và hướng dẫn Tập làm văn.
+            miền Bắc truyền cảm, luyện chính tả – tập làm văn và in phiếu tập viết ô li A4 viết tay thực tế.
           </p>
         </div>
 
@@ -113,7 +113,7 @@ export function HomeView({
             id="btn-open-writing-studio"
             onClick={() => onOpenWriting(selectedGrade)}
           >
-            <PenTool size={16} /> Tập viết & Làm văn
+            <PenTool size={16} /> Chính tả & Làm văn
           </button>
           <button
             type="button"
@@ -121,7 +121,7 @@ export function HomeView({
             id="btn-open-worksheet"
             onClick={() => onOpenWorksheet(selectedGrade)}
           >
-            <FileText size={16} /> In phiếu A4
+            <FileText size={16} /> In phiếu A4 & Tập viết
           </button>
         </div>
       </section>
@@ -214,7 +214,7 @@ export function HomeView({
             <Sparkles size={28} color="var(--brand-primary)" />
             <h3 style={{ margin: '10px 0 4px' }}>Không tìm thấy bài học phù hợp</h3>
             <p style={{ margin: 0, color: 'var(--ink-secondary)' }}>
-              Hãy thử gõ từ khóa khác hoặc chuyển sang tab <strong>Cả năm</strong> nhé!
+              Hãy thử gõ từ khoá khác hoặc chuyển sang tab <strong>Cả năm</strong> nhé!
             </p>
           </div>
         ) : (

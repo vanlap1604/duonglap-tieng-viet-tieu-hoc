@@ -82,7 +82,7 @@ const CURATED_PASSAGES: Record<string, { passage: string; vocab: VocabItem[]; di
   },
   'tv4-t1-b01': {
     passage:
-      'Mỗi người chúng ta đều có một nét riêng làm nên điều kì diệu của cuộc sống. Có bạn hát hay như chim sơn ca, có bạn vẽ đẹp tựa họa sĩ nhí, lại có bạn tính nhẩm rất nhanh hoặc luôn sẵn lòng giúp đỡ mọi người. Biết trân trọng điểm mạnh của bản thân và tôn trọng sự khác biệt của bạn bè giúp tập thể lớp thêm gắn kết.',
+      'Mỗi người chúng ta đều có một nét riêng làm nên điều kì diệu của cuộc sống. Có bạn hát hay như chim sơn ca, có bạn vẽ đẹp tựa hoạ sĩ nhí, lại có bạn tính nhẩm rất nhanh hoặc luôn sẵn lòng giúp đỡ mọi người. Biết trân trọng điểm mạnh của bản thân và tôn trọng sự khác biệt của bạn bè giúp tập thể lớp thêm gắn kết.',
     vocab: [
       { word: 'kì diệu', meaning: 'Lạ lùng và đẹp đẽ đến mức khiến ai cũng ngạc nhiên, thích thú.' },
       { word: 'trân trọng', meaning: 'Coi trọng, nâng niu và gìn giữ.' },
@@ -361,7 +361,7 @@ export function buildLessonStudyPack(lesson: LessonItem): LessonStudyPack {
       summary:
         lesson.grade === 1
           ? 'Quan sát vị trí các nét chữ trên dòng kẻ ô li, đánh vần chậm từng âm – vần rồi đọc trơn cả tiếng, cả câu.'
-          : 'Đọc kĩ văn bản, xác định từ khóa chính và vận dụng đúng quy tắc chính tả, dấu câu khi viết.',
+          : 'Đọc kĩ văn bản, xác định từ khoá chính và vận dụng đúng quy tắc chính tả, dấu câu khi viết.',
       examples: lesson.sampleWords?.slice(0, 4) ?? ['Đọc to, rõ ràng, ngắt nghỉ đúng dấu phẩy và dấu chấm.'],
     });
   }
@@ -369,7 +369,7 @@ export function buildLessonStudyPack(lesson: LessonItem): LessonStudyPack {
   const objectives: string[] = [];
   if (lesson.grade === 1 && lesson.semester === 1) {
     objectives.push(`Nhận diện, đánh vần và đọc trơn âm/vần: ${(lesson.phonics ?? [lesson.title]).join(', ')}.`);
-    objectives.push(`Tập viết đúng độ cao, khoảng cách chữ mẫu "${lesson.writingChar || 'a'}" trên vở ô li.`);
+    objectives.push(`In phiếu ô li A4 tập viết chữ mẫu "${lesson.writingChar || 'a'}" bằng tay thật ngay ngắn.`);
   } else {
     objectives.push(`Đọc trơn, diễn cảm và hiểu nội dung chính bài "${lesson.title}".`);
   }
@@ -399,10 +399,21 @@ export function buildLessonStudyPack(lesson: LessonItem): LessonStudyPack {
 
   const owlTip =
     lesson.grade === 1
-      ? 'Mẹo của Cô Cú Mèo: Bé hãy nhấn nút Nghe đọc mẫu 2 lần, chỉ tay theo từng tiếng rồi đọc to theo cô nhé!'
+      ? 'Mẹo của Cô Cú Mèo: Bé hãy nhấn nút Nghe đọc mẫu 2 lần, chỉ tay theo từng tiếng rồi đọc to theo cô. Sau đó nhờ bố mẹ in phiếu ô li A4 để bé tập viết bằng bút chì nhé!'
       : lesson.grade <= 3
         ? 'Mẹo của Cô Cú Mèo: Khi nghe – viết chính tả, hãy đọc nhẩm lại từng câu để kiểm tra dấu hỏi/ngã, ch/tr, s/x, l/n nhé!'
         : 'Mẹo của Cô Cú Mèo: Để bài văn hay hơn, hãy lập dàn ý 3 phần rõ ràng và dùng ít nhất 1 hình ảnh so sánh hoặc nhân hoá!';
+
+  // Build expressive, warmly paced audio script so letters like "A a" or "E e, Ê ê"
+  // are never rushed together and storytelling passages breathe naturally.
+  let readingAudioScript: string;
+  if (lesson.grade === 1 && lesson.semester === 1) {
+    const words = lesson.sampleWords ?? [];
+    const wordRoll = words.map((w) => `${w}.`).join(' || ');
+    readingAudioScript = `Chào con yêu! || Hôm nay cô trò mình cùng học ${lesson.lessonNumber}: ${lesson.title}. || Con hãy lắng nghe và đọc to từng tiếng theo cô nhé: || ${wordRoll} || Giỏi lắm! Con hãy đọc lại thêm một lần thật rõ ràng nhé!`;
+  } else {
+    readingAudioScript = `Xin mời các em cùng lắng nghe bài học: ${lesson.lessonNumber}, ${lesson.title}. || ${passage}`;
+  }
 
   return {
     lesson,
@@ -411,7 +422,7 @@ export function buildLessonStudyPack(lesson: LessonItem): LessonStudyPack {
     phonicsCards,
     readingTitle: lesson.readingTitle || `${lesson.lessonNumber}: ${lesson.title}`,
     readingPassage: passage,
-    readingAudioScript: `${lesson.lessonNumber}, ${lesson.title}. ${passage}`,
+    readingAudioScript,
     vocabList: vocab,
     discussionQuestions,
     knowledgeRules,

@@ -20,7 +20,7 @@ export function RewardsView({ profile }: RewardsViewProps) {
           <MascotAvatar avatar={profile.avatar} size={68} />
           <div>
             <div className="hero-kicker">Danh hiệu Cấp {rank.level} / 10</div>
-            <h1 style={{ margin: '0 0 4px', fontSize: 25, fontWeight: 900 }}>{rank.title}</h1>
+            <h1 style={{ margin: '0 0 4px', fontSize: 25, fontWeight: 800 }}>{rank.title}</h1>
             <div style={{ fontSize: 14, color: 'var(--ink-secondary)' }}>
               {profile.name} · Lớp {profile.grade} · <strong>{profile.xp} XP</strong>
               {rank.nextXp > rank.minXp && ` (còn ${rank.nextXp - profile.xp} XP để thăng cấp)`}
@@ -34,17 +34,17 @@ export function RewardsView({ profile }: RewardsViewProps) {
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(96px, 1fr))', gap: 10 }}>
           <div className="card" style={{ padding: '12px 14px', textAlign: 'center' }}>
             <Star size={20} fill="#E0A116" color="#E0A116" />
-            <div style={{ fontSize: 22, fontWeight: 900 }}>{profile.stars}</div>
+            <div style={{ fontSize: 22, fontWeight: 800 }}>{profile.stars}</div>
             <div style={{ fontSize: 12, color: 'var(--ink-secondary)' }}>Sao thưởng</div>
           </div>
           <div className="card" style={{ padding: '12px 14px', textAlign: 'center' }}>
             <BookOpen size={20} color="var(--brand-jade)" />
-            <div style={{ fontSize: 22, fontWeight: 900 }}>{lessonsStudied}</div>
+            <div style={{ fontSize: 22, fontWeight: 800 }}>{lessonsStudied}</div>
             <div style={{ fontSize: 12, color: 'var(--ink-secondary)' }}>Bài đã học</div>
           </div>
           <div className="card" style={{ padding: '12px 14px', textAlign: 'center' }}>
             <Flame size={20} color="var(--brand-primary)" />
-            <div style={{ fontSize: 22, fontWeight: 900 }}>{profile.streakDays}</div>
+            <div style={{ fontSize: 22, fontWeight: 800 }}>{profile.streakDays}</div>
             <div style={{ fontSize: 12, color: 'var(--ink-secondary)' }}>Ngày liên tiếp</div>
           </div>
         </div>
@@ -53,7 +53,7 @@ export function RewardsView({ profile }: RewardsViewProps) {
       {/* 12 Badges */}
       <section className="card">
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 }}>
-          <h2 style={{ margin: 0, fontSize: 19, fontWeight: 900, display: 'flex', alignItems: 'center', gap: 8 }}>
+          <h2 style={{ margin: 0, fontSize: 19, fontWeight: 800, display: 'flex', alignItems: 'center', gap: 8 }}>
             <Trophy size={20} color="var(--brand-gold)" /> Bộ Sưu Tập 12 Huy Hiệu Tiếng Việt
           </h2>
           <span style={{ fontSize: 13.5, fontWeight: 800, color: 'var(--brand-jade)' }}>

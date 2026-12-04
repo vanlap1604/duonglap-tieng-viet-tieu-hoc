@@ -6,6 +6,7 @@ import {
   Lightbulb,
   PenTool,
   PlayCircle,
+  Printer,
   Sparkles,
   Square,
   Volume2,
@@ -13,7 +14,7 @@ import {
 import { useEffect, useMemo, useState } from 'react';
 import { getAdjacentLessons } from '../data/curriculum';
 import { buildLessonStudyPack } from '../engine/lessonContent';
-import { vietnameseSpeaker } from '../engine/speech';
+import { pronounceVietnameseSymbol, vietnameseSpeaker } from '../engine/speech';
 import type { LessonItem, LessonProgress } from '../types/vietnamese';
 
 interface LessonPlayerViewProps {
@@ -25,7 +26,8 @@ interface LessonPlayerViewProps {
   onSelectLesson: (lesson: LessonItem) => void;
   onMarkRead: (lesson: LessonItem) => void;
   onStartPractice: (lesson: LessonItem) => void;
-  onJumpToWriting: (lesson: LessonItem, mode: 'handwriting' | 'dictation' | 'essay') => void;
+  onJumpToWriting: (lesson: LessonItem, mode: 'dictation' | 'essay') => void;
+  onOpenHandwritingA4: (lesson: LessonItem) => void;
 }
 
 export function LessonPlayerView({
@@ -38,6 +40,7 @@ export function LessonPlayerView({
   onMarkRead,
   onStartPractice,
   onJumpToWriting,
+  onOpenHandwritingA4,
 }: LessonPlayerViewProps) {
   const [innerTab, setInnerTab] = useState<'reading' | 'knowledge' | 'activities'>('reading');
   const [speakingStatus, setSpeakingStatus] = useState<'idle' | 'loading' | 'playing'>('idle');
@@ -84,7 +87,7 @@ export function LessonPlayerView({
       {/* Top Bar */}
       <div className="lesson-topbar">
         <button type="button" className="btn btn-soft btn-sm" onClick={onBack}>
-          <ArrowLeft size={15} /> Danh mục bài học
+          <ArrowLeft size={15} /> Quay lại danh mục
         </button>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
@@ -118,7 +121,7 @@ export function LessonPlayerView({
               {lesson.week ? ` · Tuần ${lesson.week}` : ''}
               {lesson.page ? ` · Trang ${lesson.page} SGK` : ''}
             </div>
-            <h1 style={{ margin: '0 0 8px', fontSize: 25, fontWeight: 900 }}>
+            <h1 style={{ margin: '0 0 8px', fontSize: 24, fontWeight: 800 }}>
               {lesson.lessonNumber}: {lesson.title}
             </h1>
             <ul style={{ margin: 0, paddingLeft: 20, color: 'var(--ink-secondary)', fontSize: 14 }}>
@@ -188,7 +191,7 @@ export function LessonPlayerView({
           className={`btn btn-sm ${innerTab === 'activities' ? 'btn-primary' : 'btn-outline'}`}
           onClick={() => setInnerTab('activities')}
         >
-          <PenTool size={15} /> 3. Tập viết, Nghe – Viết & Làm văn
+          <PenTool size={15} /> 3. Chính tả, Làm văn & In phiếu Ô li A4
         </button>
       </div>
 
@@ -198,7 +201,7 @@ export function LessonPlayerView({
           {pack.phonicsCards.length > 0 && (
             <div style={{ marginBottom: 20 }}>
               <h2 style={{ margin: '0 0 10px', fontSize: 17, fontWeight: 800 }}>
-                Bảng Đánh Vần & Tiếng Ứng Dụng (Chạm vào từng từ để nghe phát âm)
+                Bảng Đánh Vần & Tiếng Ứng Dụng (Chạm vào từng từ để nghe phát âm chậm, rõ)
               </h2>
               <div className="phonics-grid">
                 {pack.phonicsCards.map((pc, i) => (
@@ -209,7 +212,12 @@ export function LessonPlayerView({
                         type="button"
                         className="icon-btn"
                         title={`Nghe đọc ${pc.symbol}`}
-                        onClick={() => speakText(`${pc.symbol}. ${pc.examples.join(', ')}`, 'slow')}
+                        onClick={() =>
+                          speakText(
+                            `${pronounceVietnameseSymbol(pc.symbol)}. || ${pc.examples.map((w) => `${w}.`).join(' || ')}`,
+                            'slow',
+                          )
+                        }
                       >
                         <Volume2 size={16} />
                       </button>
@@ -259,7 +267,7 @@ export function LessonPlayerView({
                       type="button"
                       className="icon-btn"
                       style={{ width: 28, height: 28 }}
-                      onClick={() => speakText(`${v.word}: ${v.meaning}`)}
+                      onClick={() => speakText(`${v.word}. || ${v.meaning}`)}
                       title="Nghe giải nghĩa"
                     >
                       <Volume2 size={13} />
@@ -319,7 +327,7 @@ export function LessonPlayerView({
                 <button
                   type="button"
                   className="btn btn-soft btn-sm"
-                  onClick={() => speakText(`${rule.title}. ${rule.summary}`)}
+                  onClick={() => speakText(`${rule.title}. || ${rule.summary}`)}
                 >
                   <Volume2 size={14} /> Nghe giảng
                 </button>
@@ -334,7 +342,7 @@ export function LessonPlayerView({
                   fontSize: 14,
                 }}
               >
-                <strong>Ví dụ minh họa:</strong> {rule.examples.join(' · ')}
+                <strong>Ví dụ minh hoạ:</strong> {rule.examples.join(' · ')}
               </div>
             </div>
           ))}
@@ -348,25 +356,25 @@ export function LessonPlayerView({
         </div>
       )}
 
-      {/* TAB 3: Hands-on Writing / Dictation / Essay Shortcuts */}
+      {/* TAB 3: Hands-on Dictation, Essay & Printable A4 Ô Li Handwriting */}
       {innerTab === 'activities' && (
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 14 }}>
           <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
             <span className="lesson-num" style={{ alignSelf: 'flex-start' }}>
-              Bảng Ô Li 4 Dòng
+              In Giấy A4 Viết Tay Thực Tế
             </span>
             <h3 style={{ margin: 0, fontSize: 17, fontWeight: 800 }}>
-              Tập viết chữ mẫu: “{pack.handwritingTargets.join(', ')}”
+              Phiếu Tập viết Ô li 4 dòng: “{pack.handwritingTargets.join(', ')}”
             </h3>
             <p style={{ margin: 0, fontSize: 14, color: 'var(--ink-secondary)', flex: 1 }}>
-              Thực hành tô và viết nét chữ thẳng hàng trên khung vở ô li chuẩn Tiểu học bằng chuột hoặc màn hình cảm ứng.
+              Xuất trang vở ô li 4 dòng chuẩn Tiểu học có chữ mẫu in mờ để bố mẹ in ra giấy A4 cho bé cầm bút viết tay thực tế!
             </p>
             <button
               type="button"
               className="btn btn-primary"
-              onClick={() => onJumpToWriting(lesson, 'handwriting')}
+              onClick={() => onOpenHandwritingA4(lesson)}
             >
-              <PenTool size={15} /> Mở Bảng Tập Viết Ô Li
+              <Printer size={15} /> Mở Phiếu Tập Viết Ô Li A4
             </button>
           </div>
 

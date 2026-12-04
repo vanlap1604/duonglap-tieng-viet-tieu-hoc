@@ -213,7 +213,7 @@ export function PracticeView({
           ))}
         </div>
 
-        <h1 style={{ margin: '4px 0 6px', fontSize: 26, fontWeight: 900 }}>
+        <h1 style={{ margin: '4px 0 6px', fontSize: 25, fontWeight: 800 }}>
           {pct >= 90 ? 'Xuất sắc quá em ơi!' : pct >= 70 ? 'Làm bài rất tốt!' : 'Cố gắng thêm chút nữa nhé!'}
         </h1>
         <p style={{ margin: '0 0 18px', fontSize: 15, color: 'var(--ink-secondary)' }}>

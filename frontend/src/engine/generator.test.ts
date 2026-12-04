@@ -7,7 +7,7 @@ import {
   generateLessonQuestions,
   gradeDictation,
 } from './questionGenerator';
-import { formatVietnameseLessonForSpeech } from './speech';
+import { buildSpeechSegments, formatVietnameseLessonForSpeech } from './speech';
 
 describe('SGK Tiếng Việt Tiểu Học 2026-2027 Curriculum Coverage', () => {
   it('covers all 5 primary grades with complete Tập 1 and Tập 2 chapters and 376 lessons', () => {
@@ -89,5 +89,21 @@ describe('Exercise Generator, Answer Checking & Dictation Grader', () => {
     expect(out).toContain('gờ đơn và gờ ghép');
     expect(out).toContain('chờ và trờ');
     expect(out).toContain('sách giáo khoa');
+  });
+
+  it('expands paired letters like A a, B b, E e, Ê ê, Ch ch with explicit breathing pauses', () => {
+    const aFormatted = formatVietnameseLessonForSpeech('Bài 1: A a');
+    expect(aFormatted).toContain('chữ a in hoa || và chữ a in thường');
+    const aSegs = buildSpeechSegments(aFormatted, false);
+    expect(aSegs.length).toBeGreaterThanOrEqual(2);
+    expect(aSegs[0].pauseAfterMs).toBeGreaterThanOrEqual(450);
+
+    const eFormatted = formatVietnameseLessonForSpeech('Bài 4: E e, Ê ê');
+    expect(eFormatted).toContain('chữ e in hoa');
+    expect(eFormatted).toContain('chữ ê in thường');
+
+    const chFormatted = formatVietnameseLessonForSpeech('Bài 14: Ch ch, Kh kh');
+    expect(chFormatted).toContain('âm chờ viết hoa');
+    expect(chFormatted).toContain('âm khờ viết thường');
   });
 });

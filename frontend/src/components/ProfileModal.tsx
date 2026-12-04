@@ -35,7 +35,7 @@ export function ProfileModal({
     <div className="modal-backdrop" onClick={onClose}>
       <div className="modal-panel" onClick={(e) => e.stopPropagation()}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
-          <h2 style={{ margin: 0, fontSize: 19, fontWeight: 900 }}>Hồ sơ Học sinh</h2>
+          <h2 style={{ margin: 0, fontSize: 19, fontWeight: 800 }}>Hồ sơ Học sinh</h2>
           <button type="button" className="icon-btn" onClick={onClose} aria-label="Đóng">
             <X size={16} />
           </button>

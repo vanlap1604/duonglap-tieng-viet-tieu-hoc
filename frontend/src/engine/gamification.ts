@@ -81,10 +81,10 @@ export const BADGE_DEFS: BadgeDef[] = [
   },
   {
     id: 'clean-handwriting',
-    title: 'Vở Sạch Chữ Đẹp',
-    description: 'Hoàn thành 3 lần luyện viết ô li',
+    title: 'Nét Chữ Nết Người',
+    description: 'Hoàn thành 5 phiên luyện tập hoặc chính tả',
     accent: '#B5651D',
-    check: (p) => p.handwritingCompleted >= 3,
+    check: (p) => p.sessions.length >= 5,
   },
   {
     id: 'young-writer',

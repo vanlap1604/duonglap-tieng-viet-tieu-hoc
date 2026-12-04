@@ -561,7 +561,7 @@ export const ESSAY_GUIDES: EssayGuideTemplate[] = [
       'Sử dụng biện pháp so sánh, nhân hoá, điệp ngữ và câu ghép để lời văn mềm mại, giàu sức gợi.',
     ],
     closingTips: ['Kết bài mở rộng: khẳng định tình yêu quê hương / lòng biết ơn sâu sắc và lời hứa phấn đấu.'],
-    wordBank: ['bát ngát', 'lấp lánh', 'dịu dàng', 'hiền hậu', 'bao la', 'tỏa nắng', 'khắc sâu', 'tự hào'],
+    wordBank: ['bát ngát', 'lấp lánh', 'dịu dàng', 'hiền hậu', 'bao la', 'toả nắng', 'khắc sâu', 'tự hào'],
     sampleParagraph:
       'Mỗi khi bình minh hé rạng, cánh đồng lúa quê em lại khoác lên mình tấm áo vàng óng ả đẹp như một bức tranh. Từ đằng đông, ông mặt trời từ từ nhô lên, rải những tia nắng dịu nhẹ xuống từng giọt sương còn đọng trên lá lúa. Gió sớm khẽ lướt qua làm sóng lúa dập dờn như mặt biển vàng mênh mông, thoang thoảng hương thơm ngọt ngào của đất trời. Xa xa, những cánh cò trắng chao nghiêng trên nền trời xanh thẳm. Càng ngắm nhìn quê hương đổi mới từng ngày, em càng thêm tự hào và quyết tâm học thật giỏi để góp phần xây dựng đất nước.',
   },

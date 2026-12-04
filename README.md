@@ -16,22 +16,21 @@ Phần mềm học **Tiếng Việt Tiểu học** chạy độc lập trên Win
 
 ---
 
-## Tính năng nổi bật
+## Tính năng nổi bật (v1.1.0)
 
-1. **Bài giảng tương tác & Đọc mẫu giọng nữ miền Bắc**
-   - Bảng đánh vần & từ ứng dụng tương tác chạm để phát âm (Lớp 1).
-   - Đoạn đọc mẫu, giải nghĩa từ ngữ, câu hỏi tìm hiểu bài và quy tắc Chính tả / Luyện từ và câu bám sát từng bài.
-   - Hỗ trợ chọn **tốc độ đọc chậm (Tập đọc / Chính tả)** hoặc **tốc độ vừa phải**, tự động lưu bộ nhớ đệm âm thanh ngoại tuyến.
-2. **Luyện tập đa dạng & Thi thử tính giờ**
-   - Kết hợp 3 dạng câu hỏi tương tác: **Trắc nghiệm 4 lựa chọn**, **Điền từ/dấu câu tiếng Việt**, và **Ghép thẻ từ thành câu hoàn chỉnh**.
-   - Có **Gợi ý Cô Cú Mèo**, giải thích chi tiết từng câu và chế độ **Thi thử tổng hợp 15 câu (15 phút)** theo từng khối lớp.
-3. **Xưởng Tập Viết Ô Li · Chính Tả Nghe – Viết · Tập Làm Văn**
-   - **Bảng Tập Viết Ô Li 4 dòng:** Tô và luyện viết 29 chữ cái thường/chữ hoa và từ khóa của bài học với nhiều màu mực (mực tím học sinh, xanh đậm, đỏ chấm nét).
-   - **Chính Tả Nghe – Viết:** Nghe giọng đọc chậm, gõ lại đoạn văn và chấm lỗi chính tả **từng tiếng một** kèm giải thích.
-   - **Góc Tập Làm Văn (Lớp 2 – 5):** Dàn ý 3 phần (Mở bài – Thân bài – Kết bài), kho từ ngữ hay nhấn để chèn, đoạn văn tham khảo và lưu trực tiếp vào Sổ Tay Tập Làm Văn.
-4. **In Phiếu Bài Tập Khổ A4 & Góc Phụ Huynh**
-   - Tự sinh phiếu bài tập Tiếng Việt khổ A4 (Đọc thầm + 14 câu luyện tập + Dòng kẻ tập chép/viết đoạn), có nút bật/tắt **Đáp án cho phụ huynh**.
-   - Hỗ trợ **nhiều hồ sơ học sinh**, hệ thống **10 danh hiệu Trạng Nguyên Nhí**, **12 huy hiệu**, biểu đồ thời gian học 7 ngày, tự phát hiện bài bé còn yếu (<75%), xuất/nhập sao lưu `.json` và nút **Reset phần mềm** an toàn.
+1. **4 Khu vực học tập gọn gàng, trực quan**
+   - **Học tập:** Chọn Khối lớp 1–5, Tập 1/Tập 2, luyện tập từng bài, Thi thử tính giờ, Chính tả Nghe–Viết, Góc Tập làm văn và In phiếu A4.
+   - **Bài giảng:** Thư viện 376 bài giảng bám sát SGK có giọng đọc truyền cảm, bảng đánh vần, giải nghĩa từ ngữ và kiến thức chính tả – ngữ pháp trọng tâm.
+   - **Phần thưởng:** 10 danh hiệu *Trạng Nguyên Nhí* và 12 huy hiệu thi đua.
+   - **Phụ huynh:** Báo cáo tiến độ, phát hiện bài yếu dưới 75%, sao lưu `.json` và nút Reset phần mềm.
+2. **Phông chữ đồng nhất `Be Vietnam Pro` & Giọng đọc nữ miền Bắc truyền cảm**
+   - Nhúng sẵn bộ phông **Be Vietnam Pro** (400–800) chuẩn dấu tiếng Việt chạy 100% ngoại tuyến, đồng nhất từ giao diện đến phiếu in A4.
+   - Giọng đọc nữ miền Bắc ngắt nhịp tự nhiên giữa các câu; các cặp chữ cái Lớp 1 như `A a`, `B b`, `E e, Ê ê`, `Ch ch` được tách đọc rõ ràng (*"chữ a in hoa... và chữ a in thường"*) kèm khoảng nghỉ để bé đọc theo.
+3. **Luyện tập đa dạng, Chính tả Nghe – Viết & Góc Tập làm văn**
+   - Kết hợp 3 dạng câu hỏi: Trắc nghiệm 4 lựa chọn, Điền từ/chính tả, và Ghép thẻ từ thành câu hoàn chỉnh.
+   - Chấm Chính tả Nghe – Viết tự động từng tiếng một; Góc Tập làm văn (Lớp 2–5) có dàn ý 3 phần, kho từ hay và lưu vào Sổ Tay Tập Làm Văn.
+4. **In Phiếu Bài Tập & Vở Tập Viết Ô Li 4 Dòng Khổ A4 (Viết tay thực tế)**
+   - Bỏ tập viết bằng chuột trên màn hình, chuyển trọn vẹn sang **Phiếu Tập viết Ô li 4 dòng khổ A4** in sắc nét (có chữ mẫu in mờ ở đầu mỗi dòng) để bé rèn chữ bằng bút chì/bút mực trên giấy thật, cùng **Phiếu tổng hợp Đọc hiểu + Bài tập + Ô li** kèm đáp án cho phụ huynh.
 
 ---
 

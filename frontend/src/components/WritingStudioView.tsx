@@ -1,14 +1,15 @@
 import {
+  ArrowLeft,
   BookOpen,
   CheckCircle2,
-  Eraser,
   PenTool,
+  Printer,
   Save,
   Sparkles,
   Trash2,
   Volume2,
 } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { getLessonsByGrade } from '../data/curriculum';
 import { ESSAY_GUIDES } from '../data/spellingRules';
 import { buildLessonStudyPack } from '../engine/lessonContent';
@@ -17,7 +18,7 @@ import { playCelebrationSound, playCorrectSound } from '../engine/sound';
 import { vietnameseSpeaker } from '../engine/speech';
 import type { EssayEntry, Grade, LessonItem } from '../types/vietnamese';
 
-export type WritingMode = 'handwriting' | 'dictation' | 'essay';
+export type WritingMode = 'dictation' | 'essay';
 
 interface WritingStudioViewProps {
   grade: Grade;
@@ -25,22 +26,21 @@ interface WritingStudioViewProps {
   initialLesson?: LessonItem;
   soundEnabled: boolean;
   savedEssays: EssayEntry[];
-  onCompleteHandwriting: () => void;
+  onBack: () => void;
+  onOpenHandwritingA4: (lesson?: LessonItem) => void;
   onCompleteDictation: (lesson: LessonItem, accuracy: number) => void;
   onSaveEssay: (entry: EssayEntry) => void;
   onDeleteEssay: (id: string) => void;
 }
 
-const LOWER_LETTERS = ['a', 'ă', 'â', 'b', 'c', 'd', 'đ', 'e', 'ê', 'g', 'h', 'i', 'k', 'l', 'm', 'n', 'o', 'ô', 'ơ', 'p', 'q', 'r', 's', 't', 'u', 'ư', 'v', 'x', 'y'];
-const UPPER_LETTERS = ['A', 'Ă', 'Â', 'B', 'C', 'D', 'Đ', 'E', 'Ê', 'G', 'H', 'I', 'K', 'L', 'M', 'N', 'O', 'Ô', 'Ơ', 'P', 'Q', 'R', 'S', 'T', 'U', 'Ư', 'V', 'X', 'Y'];
-
 export function WritingStudioView({
   grade,
-  initialMode = 'handwriting',
+  initialMode = 'dictation',
   initialLesson,
   soundEnabled,
   savedEssays,
-  onCompleteHandwriting,
+  onBack,
+  onOpenHandwritingA4,
   onCompleteDictation,
   onSaveEssay,
   onDeleteEssay,
@@ -74,75 +74,7 @@ export function WritingStudioView({
   );
   const pack = useMemo(() => (activeLesson ? buildLessonStudyPack(activeLesson) : undefined), [activeLesson]);
 
-  // ---------- MODE 1: HANDWRITING CANVAS ----------
-  const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const isDrawingRef = useRef(false);
-  const [targetChar, setTargetChar] = useState<string>(activeLesson?.writingChar || (activeGrade === 1 ? 'a' : 'A'));
-  const [penColor, setPenColor] = useState('#3b2c85'); // Mực tím học sinh tiểu học!
-  const [penWidth, setPenWidth] = useState(6);
-  const [hasDrawn, setHasDrawn] = useState(false);
-  const [handwritingSavedMsg, setHandwritingSavedMsg] = useState('');
-
-  useEffect(() => {
-    if (activeLesson?.writingChar) {
-      setTargetChar(activeLesson.writingChar);
-    }
-  }, [activeLesson?.id, activeLesson?.writingChar]);
-
-  const clearCanvas = () => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    if (ctx) {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-    }
-    setHasDrawn(false);
-    setHandwritingSavedMsg('');
-  };
-
-  const getCanvasPos = (e: React.PointerEvent<HTMLCanvasElement>) => {
-    const canvas = canvasRef.current!;
-    const rect = canvas.getBoundingClientRect();
-    const scaleX = canvas.width / rect.width;
-    const scaleY = canvas.height / rect.height;
-    return {
-      x: (e.clientX - rect.left) * scaleX,
-      y: (e.clientY - rect.top) * scaleY,
-    };
-  };
-
-  const onPointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    canvas.setPointerCapture(e.pointerId);
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-    const { x, y } = getCanvasPos(e);
-    ctx.strokeStyle = penColor;
-    ctx.lineWidth = penWidth;
-    ctx.lineCap = 'round';
-    ctx.lineJoin = 'round';
-    ctx.beginPath();
-    ctx.moveTo(x, y);
-    isDrawingRef.current = true;
-    setHasDrawn(true);
-    setHandwritingSavedMsg('');
-  };
-
-  const onPointerMove = (e: React.PointerEvent<HTMLCanvasElement>) => {
-    if (!isDrawingRef.current || !canvasRef.current) return;
-    const ctx = canvasRef.current.getContext('2d');
-    if (!ctx) return;
-    const { x, y } = getCanvasPos(e);
-    ctx.lineTo(x, y);
-    ctx.stroke();
-  };
-
-  const onPointerUp = () => {
-    isDrawingRef.current = false;
-  };
-
-  // ---------- MODE 2: DICTATION ----------
+  // ---------- MODE 1: CHÍNH TẢ NGHE - VIẾT ----------
   const [dictationInput, setDictationInput] = useState('');
   const [dictationResult, setDictationResult] = useState<DictationGradeResult | null>(null);
   const [showDictationSource, setShowDictationSource] = useState(false);
@@ -165,7 +97,7 @@ export function WritingStudioView({
     onCompleteDictation(activeLesson, res.accuracy);
   };
 
-  // ---------- MODE 3: ESSAY STUDIO ----------
+  // ---------- MODE 2: GÓC TẬP LÀM VĂN ----------
   const matchingGuide = useMemo(() => {
     if (pack?.essayGuide) return pack.essayGuide;
     return ESSAY_GUIDES.find((g) => activeGrade >= g.gradeMin && activeGrade <= g.gradeMax) ?? ESSAY_GUIDES[0];
@@ -209,37 +141,43 @@ export function WritingStudioView({
 
   return (
     <div>
+      <div className="lesson-topbar">
+        <button type="button" className="btn btn-soft btn-sm" onClick={onBack}>
+          <ArrowLeft size={15} /> Về mục Học tập
+        </button>
+        <button
+          type="button"
+          className="btn btn-outline btn-sm"
+          onClick={() => onOpenHandwritingA4(activeLesson)}
+        >
+          <Printer size={15} /> In phiếu Tập viết Ô li A4 (viết tay)
+        </button>
+      </div>
+
       {/* Header & Mode Switcher */}
       <div className="paper-card" style={{ marginBottom: 16 }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 14, flexWrap: 'wrap' }}>
           <div>
-            <div className="hero-kicker">Xưởng Rèn Chữ & Luyện Viết Tiếng Việt</div>
-            <h1 style={{ margin: 0, fontSize: 23, fontWeight: 900 }}>
-              Tập Viết Ô Li · Chính Tả Nghe – Viết · Tập Làm Văn
+            <div className="hero-kicker">Thực Hành Nghe – Viết Chính Tả & Tập Làm Văn</div>
+            <h1 style={{ margin: 0, fontSize: 22, fontWeight: 800 }}>
+              Chính Tả Nghe – Viết & Góc Tập Làm Văn
             </h1>
           </div>
 
           <div className="segmented">
             <button
               type="button"
-              className={`seg-btn ${mode === 'handwriting' ? 'active' : ''}`}
-              onClick={() => setMode('handwriting')}
-            >
-              1. Bảng Tập Viết Ô Li
-            </button>
-            <button
-              type="button"
               className={`seg-btn ${mode === 'dictation' ? 'active' : ''}`}
               onClick={() => setMode('dictation')}
             >
-              2. Chính Tả Nghe – Viết
+              1. Chính Tả Nghe – Viết
             </button>
             <button
               type="button"
               className={`seg-btn ${mode === 'essay' ? 'active' : ''}`}
               onClick={() => setMode('essay')}
             >
-              3. Góc Tập Làm Văn
+              2. Góc Tập Làm Văn
             </button>
           </div>
         </div>
@@ -293,166 +231,7 @@ export function WritingStudioView({
         </div>
       </div>
 
-      {/* ==================== MODE 1: HANDWRITING Ô LI ==================== */}
-      {mode === 'handwriting' && (
-        <div className="card">
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10, marginBottom: 12 }}>
-            <div>
-              <h2 style={{ margin: 0, fontSize: 18, fontWeight: 800 }}>
-                Bảng Vở Ô Li 4 Dòng — Tập tô mẫu: <span style={{ color: 'var(--brand-primary)' }}>{targetChar}</span>
-              </h2>
-              <p style={{ margin: '2px 0 0', fontSize: 13.5, color: 'var(--ink-secondary)' }}>
-                Giữ chuột hoặc chạm ngón tay để tô theo nét chữ mờ đúng độ cao các dòng kẻ ô li nhé!
-              </p>
-            </div>
-            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-              <button
-                type="button"
-                className="btn btn-soft btn-sm"
-                onClick={() => void vietnameseSpeaker.speak(`Chữ ${targetChar}`, { speed: 'slow' })}
-              >
-                <Volume2 size={14} /> Nghe phát âm
-              </button>
-              <button type="button" className="btn btn-outline btn-sm" onClick={clearCanvas}>
-                <Eraser size={14} /> Xoá bảng
-              </button>
-              <button
-                type="button"
-                className="btn btn-jade btn-sm"
-                disabled={!hasDrawn}
-                onClick={() => {
-                  onCompleteHandwriting();
-                  playCorrectSound(soundEnabled);
-                  setHandwritingSavedMsg(`Tuyệt vời! Bé vừa hoàn thành luyện viết chữ "${targetChar}" (+1 sao thưởng)!`);
-                }}
-              >
-                <CheckCircle2 size={14} /> Hoàn thành nét viết (+1 sao)
-              </button>
-            </div>
-          </div>
-
-          {/* Pen Controls */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap', marginBottom: 12 }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-              <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--ink-secondary)' }}>Màu mực:</span>
-              {[
-                { label: 'Mực tím', hex: '#3b2c85' },
-                { label: 'Xanh đậm', hex: '#14559c' },
-                { label: 'Đỏ chấm nét', hex: '#c84b31' },
-                { label: 'Đen chì', hex: '#241e1a' },
-              ].map((c) => (
-                <button
-                  key={c.hex}
-                  type="button"
-                  title={c.label}
-                  onClick={() => setPenColor(c.hex)}
-                  style={{
-                    width: 24,
-                    height: 24,
-                    borderRadius: '50%',
-                    background: c.hex,
-                    border: penColor === c.hex ? '3px solid #e0a116' : '2px solid #fff',
-                    boxShadow: '0 0 0 1px rgba(0,0,0,0.2)',
-                  }}
-                />
-              ))}
-            </div>
-
-            <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-              <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--ink-secondary)' }}>Cỡ nét:</span>
-              {[4, 6, 9].map((w) => (
-                <button
-                  key={w}
-                  type="button"
-                  className={`btn btn-sm ${penWidth === w ? 'btn-primary' : 'btn-soft'}`}
-                  onClick={() => setPenWidth(w)}
-                >
-                  {w === 4 ? 'Mảnh' : w === 6 ? 'Vừa' : 'Đậm'}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {/* 4-Line Ô Li Canvas */}
-          <div className="oli-board-wrap">
-            <div className="oli-ghost-letter" aria-hidden="true">
-              {targetChar}
-            </div>
-            <canvas
-              ref={canvasRef}
-              width={900}
-              height={240}
-              className="oli-canvas"
-              onPointerDown={onPointerDown}
-              onPointerMove={onPointerMove}
-              onPointerUp={onPointerUp}
-              onPointerLeave={onPointerUp}
-            />
-          </div>
-
-          {handwritingSavedMsg && (
-            <div className="feedback-banner ok" style={{ marginTop: 12, fontWeight: 700 }}>
-              {handwritingSavedMsg}
-            </div>
-          )}
-
-          {/* Quick character selector */}
-          <div style={{ marginTop: 16 }}>
-            {pack && pack.handwritingTargets.length > 0 && (
-              <div style={{ marginBottom: 10 }}>
-                <div style={{ fontSize: 13, fontWeight: 800, marginBottom: 6, color: 'var(--brand-primary)' }}>
-                  Chữ / Từ mẫu của {activeLesson?.lessonNumber}:
-                </div>
-                <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-                  {pack.handwritingTargets.map((item) => (
-                    <button
-                      key={item}
-                      type="button"
-                      className={`btn btn-sm ${targetChar === item ? 'btn-primary' : 'btn-outline'}`}
-                      onClick={() => {
-                        setTargetChar(item);
-                        clearCanvas();
-                      }}
-                    >
-                      {item}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            <div style={{ fontSize: 13, fontWeight: 800, marginBottom: 6, color: 'var(--ink-secondary)' }}>
-              29 Chữ cái Tiếng Việt ({activeGrade === 1 ? 'Chữ thường' : 'Chữ viết hoa'}):
-            </div>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 5 }}>
-              {(activeGrade === 1 ? LOWER_LETTERS : UPPER_LETTERS).map((ch) => (
-                <button
-                  key={ch}
-                  type="button"
-                  onClick={() => {
-                    setTargetChar(ch);
-                    clearCanvas();
-                  }}
-                  style={{
-                    width: 34,
-                    height: 34,
-                    borderRadius: 9,
-                    border: `1.5px solid ${targetChar === ch ? 'var(--brand-primary)' : 'var(--border-soft)'}`,
-                    background: targetChar === ch ? 'var(--brand-primary)' : '#fff',
-                    color: targetChar === ch ? '#fff' : 'var(--ink-primary)',
-                    fontWeight: 800,
-                    fontSize: 15,
-                  }}
-                >
-                  {ch}
-                </button>
-              ))}
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* ==================== MODE 2: CHÍNH TẢ NGHE - VIẾT ==================== */}
+      {/* ==================== MODE 1: CHÍNH TẢ NGHE - VIẾT ==================== */}
       {mode === 'dictation' && pack && (
         <div className="card">
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10, marginBottom: 14 }}>
@@ -475,13 +254,13 @@ export function WritingStudioView({
                 className="btn btn-soft btn-sm"
                 onClick={() => setShowDictationSource((s) => !s)}
               >
-                {showDictationSource ? 'Ẩn văn bản mẫu' : 'Xem văn bản (Tập chép)'}
+                {showDictationSource ? 'Ẩn văn bản mẫu' : 'Xem văn bản mẫu'}
               </button>
             </div>
           </div>
 
           {showDictationSource && (
-            <div className="reading-passage" style={{ marginBottom: 14, fontSize: 17 }}>
+            <div className="reading-passage" style={{ marginBottom: 14, fontSize: 16.5 }}>
               {pack.dictationText}
             </div>
           )}
@@ -517,7 +296,7 @@ export function WritingStudioView({
           {dictationResult && (
             <div style={{ marginTop: 18 }}>
               <div className={`feedback-banner ${dictationResult.accuracy >= 80 ? 'ok' : 'hint'}`} style={{ marginTop: 0, marginBottom: 12 }}>
-                <div style={{ fontWeight: 900, fontSize: 16, marginBottom: 4 }}>
+                <div style={{ fontWeight: 800, fontSize: 16, marginBottom: 4 }}>
                   Độ chính xác: {dictationResult.accuracy}% ({dictationResult.correctWords}/{dictationResult.totalWords} tiếng đúng)
                 </div>
                 <div style={{ fontSize: 14 }}>{dictationResult.feedback}</div>
@@ -543,7 +322,7 @@ export function WritingStudioView({
         </div>
       )}
 
-      {/* ==================== MODE 3: GÓC TẬP LÀM VĂN ==================== */}
+      {/* ==================== MODE 2: GÓC TẬP LÀM VĂN ==================== */}
       {mode === 'essay' && (
         <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1.35fr) minmax(260px, 0.9fr)', gap: 16 }}>
           <div className="card">
@@ -568,7 +347,7 @@ export function WritingStudioView({
                 borderRadius: 10,
                 border: '1px solid var(--border-strong)',
                 fontSize: 15,
-                fontWeight: 800,
+                fontWeight: 700,
                 marginBottom: 10,
               }}
             />
@@ -607,7 +386,6 @@ export function WritingStudioView({
               </div>
             )}
 
-            {/* Saved portfolio */}
             {savedEssays.length > 0 && (
               <div style={{ marginTop: 22, borderTop: '1px solid var(--border-soft)', paddingTop: 16 }}>
                 <h3 style={{ margin: '0 0 10px', fontSize: 15.5, fontWeight: 800 }}>
