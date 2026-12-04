@@ -362,14 +362,17 @@ export function generateGradeExam(grade: Grade, totalQuestions = 15): ExerciseQu
   const lessons = shuffle(getLessonsByGrade(grade), Date.now());
   const exam: ExerciseQuestion[] = [];
   const usedPrompts = new Set<string>();
+  const usedAnswers = new Set<string>();
 
   for (const lesson of lessons) {
     if (exam.length >= totalQuestions) break;
-    const batch = generateLessonQuestions(lesson, 4);
+    const batch = shuffle(generateLessonQuestions(lesson, 8), Date.now() + exam.length);
     for (const q of batch) {
       if (exam.length >= totalQuestions) break;
-      if (usedPrompts.has(q.prompt)) continue;
+      const ansKey = `${q.category}:${normalizeVietnameseAnswer(q.answer)}`;
+      if (usedPrompts.has(q.prompt) || usedAnswers.has(ansKey)) continue;
       usedPrompts.add(q.prompt);
+      usedAnswers.add(ansKey);
       exam.push(q);
     }
   }
@@ -380,14 +383,17 @@ export function generateReviewFromLessons(lessonIds: string[], totalQuestions = 
   const uniqueIds = Array.from(new Set(lessonIds));
   const out: ExerciseQuestion[] = [];
   const seen = new Set<string>();
+  const seenAns = new Set<string>();
 
   for (const id of uniqueIds) {
     const lesson = getLessonById(id);
     if (!lesson) continue;
-    for (const q of generateLessonQuestions(lesson, 4)) {
+    for (const q of generateLessonQuestions(lesson, 6)) {
       if (out.length >= totalQuestions) break;
-      if (seen.has(q.prompt)) continue;
+      const ansKey = `${q.category}:${normalizeVietnameseAnswer(q.answer)}`;
+      if (seen.has(q.prompt) || seenAns.has(ansKey)) continue;
       seen.add(q.prompt);
+      seenAns.add(ansKey);
       out.push(q);
     }
   }

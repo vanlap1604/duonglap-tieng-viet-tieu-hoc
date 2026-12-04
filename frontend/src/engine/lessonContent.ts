@@ -374,7 +374,10 @@ export function buildLessonStudyPack(lesson: LessonItem): LessonStudyPack {
     objectives.push(`Đọc trơn, diễn cảm và hiểu nội dung chính bài "${lesson.title}".`);
   }
   if (lesson.spellingFocus) objectives.push(`Chính tả / Viết: ${lesson.spellingFocus}.`);
-  if (lesson.grammarFocus) objectives.push(`Luyện từ và câu: ${lesson.grammarFocus}.`);
+  if (lesson.grammarFocus) {
+    const cleanGrammar = lesson.grammarFocus.replace(/^Luyện từ và câu:\s*/i, '');
+    objectives.push(`Luyện từ và câu: ${cleanGrammar}.`);
+  }
   if (lesson.writingFocus && lesson.grade >= 2) objectives.push(`Tập làm văn: ${lesson.writingFocus}.`);
   if (lesson.speakingFocus) objectives.push(`${lesson.speakingFocus}.`);
 

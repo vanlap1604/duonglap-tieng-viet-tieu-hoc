@@ -201,7 +201,7 @@ export function HomeView({
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder={`Tìm bài học ${gradeMeta.label} (tên bài, tuần, vần, ngữ pháp...)`}
+            placeholder={`Tìm bài ${gradeMeta.label}: tên bài, tuần, ngữ pháp...`}
             aria-label="Tìm kiếm bài học"
           />
         </div>
