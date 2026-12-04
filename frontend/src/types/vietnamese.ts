@@ -145,6 +145,7 @@ export interface AppState {
   parentGateEnabled: boolean;
   speechRate: 'slow' | 'normal';
   profiles: StudentProfile[];
+  customReadings?: Record<string, string>;
 }
 
 export type ActiveTab =

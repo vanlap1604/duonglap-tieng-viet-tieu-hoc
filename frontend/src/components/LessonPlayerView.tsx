@@ -3,10 +3,13 @@ import {
   ArrowRight,
   BookOpen,
   CheckCircle2,
+  Edit3,
   Lightbulb,
   PenTool,
   PlayCircle,
   Printer,
+  RotateCcw,
+  Save,
   Sparkles,
   Square,
   Volume2,
@@ -21,6 +24,8 @@ interface LessonPlayerViewProps {
   lesson: LessonItem;
   progress?: LessonProgress;
   speechRate: 'slow' | 'normal';
+  customReadingText?: string;
+  onSaveCustomReading: (lessonId: string, text: string | null) => void;
   onChangeSpeechRate: (rate: 'slow' | 'normal') => void;
   onBack: () => void;
   onSelectLesson: (lesson: LessonItem) => void;
@@ -30,10 +35,26 @@ interface LessonPlayerViewProps {
   onOpenHandwritingA4: (lesson: LessonItem) => void;
 }
 
+function extractSpokenWordFromBreakdown(item: string): string {
+  // e.g. "b - a - ba - huyền - bà" -> "bà"; "s - ư - sư / t - ư - tư - hỏi - tử" -> "sư tử"
+  return item
+    .split('/')
+    .map((part) => {
+      const pieces = part
+        .split(/\s*-\s*/)
+        .map((p) => p.trim())
+        .filter(Boolean);
+      return pieces[pieces.length - 1] ?? part.trim();
+    })
+    .join(' ');
+}
+
 export function LessonPlayerView({
   lesson,
   progress,
   speechRate,
+  customReadingText,
+  onSaveCustomReading,
   onChangeSpeechRate,
   onBack,
   onSelectLesson,
@@ -46,8 +67,10 @@ export function LessonPlayerView({
   const [speakingStatus, setSpeakingStatus] = useState<'idle' | 'loading' | 'playing'>('idle');
   const [voiceLabel, setVoiceLabel] = useState('');
   const [speechError, setSpeechError] = useState('');
+  const [editingReading, setEditingReading] = useState(false);
+  const [draftReading, setDraftReading] = useState('');
 
-  const pack = useMemo(() => buildLessonStudyPack(lesson), [lesson]);
+  const pack = useMemo(() => buildLessonStudyPack(lesson, customReadingText), [lesson, customReadingText]);
   const { prev, next } = useMemo(() => getAdjacentLessons(lesson.id), [lesson.id]);
 
   useEffect(() => {
@@ -55,6 +78,7 @@ export function LessonPlayerView({
     setSpeakingStatus('idle');
     setSpeechError('');
     setInnerTab('reading');
+    setEditingReading(false);
     return () => {
       vietnameseSpeaker.stop();
     };
@@ -80,6 +104,22 @@ export function LessonPlayerView({
   const stopSpeech = () => {
     vietnameseSpeaker.stop();
     setSpeakingStatus('idle');
+  };
+
+  const openEditor = () => {
+    setDraftReading(pack.readingPassage);
+    setEditingReading(true);
+  };
+
+  const handleSaveDraft = () => {
+    const clean = draftReading.trim();
+    onSaveCustomReading(lesson.id, clean || null);
+    setEditingReading(false);
+  };
+
+  const handleRestoreDefault = () => {
+    onSaveCustomReading(lesson.id, null);
+    setEditingReading(false);
   };
 
   return (
@@ -177,7 +217,7 @@ export function LessonPlayerView({
           className={`btn btn-sm ${innerTab === 'reading' ? 'btn-primary' : 'btn-outline'}`}
           onClick={() => setInnerTab('reading')}
         >
-          <BookOpen size={15} /> 1. Đọc mẫu & Từ vựng
+          <BookOpen size={15} /> 1. Bài đọc & Từ vựng
         </button>
         <button
           type="button"
@@ -242,10 +282,136 @@ export function LessonPlayerView({
             </div>
           )}
 
-          <h2 style={{ margin: '0 0 10px', fontSize: 18, fontWeight: 800 }}>
-            Luyện đọc: {pack.readingTitle}
-          </h2>
-          <div className="reading-passage">{pack.readingPassage}</div>
+          {pack.spellingBreakdown && pack.spellingBreakdown.length > 0 && (
+            <div
+              style={{
+                marginBottom: 18,
+                padding: '12px 16px',
+                borderRadius: 14,
+                background: 'var(--bg-paper)',
+                border: '1px solid var(--border-soft)',
+              }}
+            >
+              <div style={{ fontSize: 13.5, fontWeight: 800, color: 'var(--brand-primary)', marginBottom: 8 }}>
+                Luyện đánh vần từng tiếng (Chạm để nghe đọc chậm):
+              </div>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+                {pack.spellingBreakdown.map((item, idx) => (
+                  <button
+                    key={idx}
+                    type="button"
+                    className="word-chip-btn"
+                    onClick={() => speakText(extractSpokenWordFromBreakdown(item), 'slow')}
+                  >
+                    <Volume2 size={13} color="var(--brand-jade)" />
+                    {item}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          <div
+            style={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              gap: 10,
+              flexWrap: 'wrap',
+              marginBottom: 10,
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+              <h2 style={{ margin: 0, fontSize: 18, fontWeight: 800 }}>
+                Bài đọc: {pack.readingTitle}
+              </h2>
+              <span className="genre-badge">{pack.genre}</span>
+              {pack.isCustomReading && (
+                <span
+                  className="genre-badge"
+                  style={{
+                    background: 'var(--brand-gold-soft)',
+                    color: '#8b5604',
+                    borderColor: 'rgba(139, 86, 4, 0.2)',
+                  }}
+                >
+                  Đã chỉnh theo sách giấy
+                </span>
+              )}
+            </div>
+
+            <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+              <button
+                type="button"
+                className="btn btn-soft btn-sm"
+                id="btn-edit-reading"
+                onClick={() => (editingReading ? setEditingReading(false) : openEditor())}
+              >
+                <Edit3 size={14} /> {editingReading ? 'Đóng chỉnh sửa' : 'Sửa / Dán từ sách giấy'}
+              </button>
+            </div>
+          </div>
+
+          {editingReading && (
+            <div
+              style={{
+                marginBottom: 14,
+                padding: 16,
+                borderRadius: 14,
+                background: 'var(--bg-paper)',
+                border: '1.5px solid var(--border-strong)',
+              }}
+            >
+              <div style={{ fontSize: 13.5, fontWeight: 700, color: 'var(--ink-secondary)', marginBottom: 8 }}>
+                Phụ huynh / Giáo viên có thể dán nguyên văn bài đọc hoặc bài thơ từ sách giáo khoa giấy vào đây. Giọng
+                đọc Cô Hoài My sẽ đọc đúng đoạn văn này và lưu tự động trên máy:
+              </div>
+              <textarea
+                id="custom-reading-textarea"
+                rows={6}
+                value={draftReading}
+                onChange={(e) => setDraftReading(e.target.value)}
+                style={{
+                  width: '100%',
+                  padding: '12px 14px',
+                  borderRadius: 12,
+                  border: '1px solid var(--border-strong)',
+                  background: '#fff',
+                  fontFamily: 'var(--font-sans)',
+                  fontSize: 15.5,
+                  lineHeight: 1.7,
+                  color: 'var(--ink-primary)',
+                  resize: 'vertical',
+                }}
+              />
+              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 10 }}>
+                <button type="button" className="btn btn-primary btn-sm" id="btn-save-custom-reading" onClick={handleSaveDraft}>
+                  <Save size={14} /> Lưu bài đọc
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-jade btn-sm"
+                  onClick={() => draftReading.trim() && speakText(draftReading.trim())}
+                >
+                  <Volume2 size={14} /> Nghe thử đoạn này
+                </button>
+                {pack.isCustomReading && (
+                  <button
+                    type="button"
+                    className="btn btn-outline btn-sm"
+                    id="btn-restore-default-reading"
+                    onClick={handleRestoreDefault}
+                  >
+                    <RotateCcw size={14} /> Khôi phục mặc định
+                  </button>
+                )}
+              </div>
+            </div>
+          )}
+
+          <div className="reading-passage" id="lesson-reading-passage">
+            {pack.readingPassage}
+          </div>
 
           {/* Vocabulary */}
           <div style={{ marginTop: 20 }}>

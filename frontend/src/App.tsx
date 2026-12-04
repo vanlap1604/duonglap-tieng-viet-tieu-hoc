@@ -333,6 +333,18 @@ export default function App() {
     });
   };
 
+  const handleSaveCustomReading = (lessonId: string, text: string | null) => {
+    setState((prev) => {
+      const nextCustom = { ...(prev.customReadings ?? {}) };
+      if (!text || !text.trim()) {
+        delete nextCustom[lessonId];
+      } else {
+        nextCustom[lessonId] = text.trim();
+      }
+      return { ...prev, customReadings: nextCustom };
+    });
+  };
+
   return (
     <div className="app-shell">
       <TopNav
@@ -379,6 +391,7 @@ export default function App() {
             onSelectGrade={setSelectedGrade}
             profile={activeProfile}
             speechRate={state.speechRate}
+            customReadings={state.customReadings}
             onOpenLesson={(l) => handleOpenLesson(l, 'lectures')}
             onStartPractice={handleStartLessonPractice}
           />
@@ -389,6 +402,8 @@ export default function App() {
             lesson={activeLesson}
             progress={activeProfile.lessonProgress[activeLesson.id]}
             speechRate={state.speechRate}
+            customReadingText={state.customReadings?.[activeLesson.id]}
+            onSaveCustomReading={handleSaveCustomReading}
             onChangeSpeechRate={(rate) => setState((prev) => ({ ...prev, speechRate: rate }))}
             onBack={() => setActiveTab(lessonReturnTab)}
             onSelectLesson={(l) => handleOpenLesson(l, lessonReturnTab)}
@@ -437,6 +452,7 @@ export default function App() {
             initialMode={worksheetLaunch.mode}
             initialLesson={worksheetLaunch.lesson}
             studentName={activeProfile.name}
+            customReadings={state.customReadings}
           />
         )}
 

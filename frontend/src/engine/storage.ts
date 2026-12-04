@@ -47,6 +47,7 @@ export function createInitialState(): AppState {
     parentGateEnabled: true,
     speechRate: 'normal',
     profiles: [defaultKid],
+    customReadings: {},
   };
 }
 
@@ -75,6 +76,15 @@ export function sanitizeState(raw: unknown): AppState {
     handwritingCompleted: typeof p.handwritingCompleted === 'number' ? p.handwritingCompleted : 0,
   }));
 
+  const customReadings: Record<string, string> = {};
+  if (data.customReadings && typeof data.customReadings === 'object') {
+    for (const [k, v] of Object.entries(data.customReadings)) {
+      if (typeof k === 'string' && typeof v === 'string' && v.trim()) {
+        customReadings[k] = v;
+      }
+    }
+  }
+
   const activeExists = profiles.some((p) => p.id === data.activeProfileId);
   return {
     version: 1,
@@ -83,6 +93,7 @@ export function sanitizeState(raw: unknown): AppState {
     parentGateEnabled: typeof data.parentGateEnabled === 'boolean' ? data.parentGateEnabled : true,
     speechRate: data.speechRate === 'slow' ? 'slow' : 'normal',
     profiles,
+    customReadings,
   };
 }
 

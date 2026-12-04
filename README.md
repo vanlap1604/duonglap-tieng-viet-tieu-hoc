@@ -16,19 +16,20 @@ Phần mềm học **Tiếng Việt Tiểu học** chạy độc lập trên Win
 
 ---
 
-## Tính năng nổi bật (v1.1.0)
+## Tính năng nổi bật (v1.2.0)
 
-1. **4 Khu vực học tập gọn gàng, trực quan**
+1. **Đầy đủ 376/376 Bài đọc cụ thể bám sát từng bài trong sách giáo khoa**
+   - Trọn bộ **83 bài Học vần Lớp 1 Tập 1** (kèm bảng đánh vần từng tiếng chạm-để-nghe, câu ứng dụng, giải nghĩa từ, câu hỏi đọc hiểu) và **293 bài Tập đọc Lớp 1 Tập 2 – Lớp 5** gắn nhãn thể loại (*Truyện kể, Thơ / Vần điệu, Văn bản thông tin, Truyện cổ tích / Truyền thuyết, Kí / Miêu tả*).
+   - Tích hợp tính năng **Sửa / Dán từ sách giấy** ngay trên mỗi bài học để phụ huynh hoặc giáo viên có thể dán nguyên văn bài thơ/bài văn từ sách giấy, lưu tự động và nghe Cô Hoài My đọc chuẩn xác.
+   - Câu hỏi đọc hiểu trong phần Luyện tập bám sát trực tiếp chi tiết nội dung từng bài đọc.
+2. **4 Khu vực học tập gọn gàng, trực quan**
    - **Học tập:** Chọn Khối lớp 1–5, Tập 1/Tập 2, luyện tập từng bài, Thi thử tính giờ, Chính tả Nghe–Viết, Góc Tập làm văn và In phiếu A4.
-   - **Bài giảng:** Thư viện 376 bài giảng bám sát SGK có giọng đọc truyền cảm, bảng đánh vần, giải nghĩa từ ngữ và kiến thức chính tả – ngữ pháp trọng tâm.
+   - **Bài giảng:** Thư viện 376 bài đọc & bài giảng có xem trước nội dung từng bài, lọc tìm theo từ khoá trong văn bản, nghe đọc mẫu và mở bài nhanh.
    - **Phần thưởng:** 10 danh hiệu *Trạng Nguyên Nhí* và 12 huy hiệu thi đua.
    - **Phụ huynh:** Báo cáo tiến độ, phát hiện bài yếu dưới 75%, sao lưu `.json` và nút Reset phần mềm.
-2. **Phông chữ đồng nhất `Be Vietnam Pro` & Giọng đọc nữ miền Bắc truyền cảm**
+3. **Phông chữ đồng nhất `Be Vietnam Pro` & Giọng đọc nữ miền Bắc truyền cảm**
    - Nhúng sẵn bộ phông **Be Vietnam Pro** (400–800) chuẩn dấu tiếng Việt chạy 100% ngoại tuyến, đồng nhất từ giao diện đến phiếu in A4.
    - Giọng đọc nữ miền Bắc ngắt nhịp tự nhiên giữa các câu; các cặp chữ cái Lớp 1 như `A a`, `B b`, `E e, Ê ê`, `Ch ch` được tách đọc rõ ràng (*"chữ a in hoa... và chữ a in thường"*) kèm khoảng nghỉ để bé đọc theo.
-3. **Luyện tập đa dạng, Chính tả Nghe – Viết & Góc Tập làm văn**
-   - Kết hợp 3 dạng câu hỏi: Trắc nghiệm 4 lựa chọn, Điền từ/chính tả, và Ghép thẻ từ thành câu hoàn chỉnh.
-   - Chấm Chính tả Nghe – Viết tự động từng tiếng một; Góc Tập làm văn (Lớp 2–5) có dàn ý 3 phần, kho từ hay và lưu vào Sổ Tay Tập Làm Văn.
 4. **In Phiếu Bài Tập & Vở Tập Viết Ô Li 4 Dòng Khổ A4 (Viết tay thực tế)**
    - Bỏ tập viết bằng chuột trên màn hình, chuyển trọn vẹn sang **Phiếu Tập viết Ô li 4 dòng khổ A4** in sắc nét (có chữ mẫu in mờ ở đầu mỗi dòng) để bé rèn chữ bằng bút chì/bút mực trên giấy thật, cùng **Phiếu tổng hợp Đọc hiểu + Bài tập + Ô li** kèm đáp án cho phụ huynh.
 

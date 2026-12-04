@@ -142,53 +142,87 @@ export function generateLessonQuestions(lesson: LessonItem, count = 8): Exercise
       explanation: `Từ Cô vừa đọc là "${listenWord}".`,
     });
 
-    // Q3: Which lesson phonics matches sample word
-    const w3 = words[Math.min(2, words.length - 1)] ?? targetWord;
-    const otherPhonics = shuffle(['oa', 'uy', 'iêng', 'ươc', 'anh', 'ôn', 'êm', 'âu'].filter((p) => !phonics.includes(p)), seed + 4).slice(0, 3);
-    questions.push({
-      id: makeId('hv', 3),
-      lessonId: lesson.id,
-      grade: 1,
-      category: 'hoc-van',
-      kind: 'mcq',
-      prompt: `Từ "${w3}" thuộc bài học về âm/vần nào sau đây?`,
-      audioText: `Từ ${w3} thuộc bài học về âm hoặc vần nào?`,
-      choices: shuffle([lesson.title, ...otherPhonics.map((p) => `Vần ${p}`)], seed + 5),
-      answer: lesson.title,
-      hint: `Nhìn lại tên bài học hôm nay: ${lesson.lessonNumber}.`,
-      explanation: `Từ "${w3}" được luyện đọc trong ${lesson.lessonNumber}: ${lesson.title}.`,
-    });
+    // Q3: Reading comprehension directly on this Grade 1 T1 reading sentences!
+    if (pack.comprehension) {
+      questions.push({
+        id: makeId('hv', 3),
+        lessonId: lesson.id,
+        grade: 1,
+        category: 'doc-hieu',
+        kind: 'mcq',
+        prompt: pack.comprehension.question,
+        passage: pack.readingPassage,
+        audioText: pack.comprehension.question,
+        choices: shuffle([...pack.comprehension.choices], seed + 5),
+        answer: pack.comprehension.choices[0],
+        hint: `Bé hãy đọc kĩ lại các câu trong bài đọc phía trên nhé!`,
+        explanation: pack.comprehension.explanation,
+      });
+    } else {
+      const w3 = words[Math.min(2, words.length - 1)] ?? targetWord;
+      const otherPhonics = shuffle(['oa', 'uy', 'iêng', 'ươc', 'anh', 'ôn', 'êm', 'âu'].filter((p) => !phonics.includes(p)), seed + 4).slice(0, 3);
+      questions.push({
+        id: makeId('hv', 3),
+        lessonId: lesson.id,
+        grade: 1,
+        category: 'hoc-van',
+        kind: 'mcq',
+        prompt: `Từ "${w3}" thuộc bài học về âm/vần nào sau đây?`,
+        audioText: `Từ ${w3} thuộc bài học về âm hoặc vần nào?`,
+        choices: shuffle([lesson.title, ...otherPhonics.map((p) => `Vần ${p}`)], seed + 5),
+        answer: lesson.title,
+        hint: `Nhìn lại tên bài học hôm nay: ${lesson.lessonNumber}.`,
+        explanation: `Từ "${w3}" được luyện đọc trong ${lesson.lessonNumber}: ${lesson.title}.`,
+      });
+    }
   } else {
-    // 1b. Reading comprehension & Vocabulary question tied directly to this lesson!
-    const chapter = getChapterById(lesson.chapterId);
-    const chapterClean = (chapter?.title ?? '').replace(/^Chủ điểm \d+:\s*/i, '');
-    const otherThemes = shuffle(
-      [
-        'Mái ấm gia đình',
-        'Thiên nhiên kì thú',
-        'Cổng trường rộng mở',
-        'Đất nước và con người',
-        'Niềm vui sáng tạo',
-        'Thế giới tuổi thơ',
-        'Uống nước nhớ nguồn',
-      ].filter((t) => t.toLowerCase() !== chapterClean.toLowerCase()),
-      seed,
-    ).slice(0, 3);
+    // 1b. Concrete Reading Comprehension & Vocabulary tied directly to this lesson's reading passage!
+    if (pack.comprehension) {
+      questions.push({
+        id: makeId('dh', 1),
+        lessonId: lesson.id,
+        grade: lesson.grade,
+        category: 'doc-hieu',
+        kind: 'mcq',
+        prompt: pack.comprehension.question,
+        passage: pack.readingPassage,
+        audioText: pack.comprehension.question,
+        choices: shuffle([...pack.comprehension.choices], seed + 1),
+        answer: pack.comprehension.choices[0],
+        hint: `Em hãy đọc kĩ lại bài đọc "${lesson.title}" ở khung phía trên nhé!`,
+        explanation: pack.comprehension.explanation,
+      });
+    } else {
+      const chapter = getChapterById(lesson.chapterId);
+      const chapterClean = (chapter?.title ?? '').replace(/^Chủ điểm \d+:\s*/i, '');
+      const otherThemes = shuffle(
+        [
+          'Mái ấm gia đình',
+          'Thiên nhiên kì thú',
+          'Cổng trường rộng mở',
+          'Đất nước và con người',
+          'Niềm vui sáng tạo',
+          'Thế giới tuổi thơ',
+          'Uống nước nhớ nguồn',
+        ].filter((t) => t.toLowerCase() !== chapterClean.toLowerCase()),
+        seed,
+      ).slice(0, 3);
 
-    questions.push({
-      id: makeId('dh', 1),
-      lessonId: lesson.id,
-      grade: lesson.grade,
-      category: 'doc-hieu',
-      kind: 'mcq',
-      prompt: `Bài học "${lesson.title}" (Tiếng Việt Lớp ${lesson.grade}) thuộc chủ điểm nào trong sách giáo khoa?`,
-      passage: pack.readingPassage,
-      audioText: `Bài học ${lesson.title} thuộc chủ điểm nào trong sách giáo khoa?`,
-      choices: shuffle([chapterClean, ...otherThemes], seed + 1),
-      answer: chapterClean,
-      hint: `Chủ điểm chứa bài học xoay quanh đề tài "${chapterClean}".`,
-      explanation: `"${lesson.title}" là ${lesson.lessonNumber} thuộc chủ điểm "${chapterClean}".`,
-    });
+      questions.push({
+        id: makeId('dh', 1),
+        lessonId: lesson.id,
+        grade: lesson.grade,
+        category: 'doc-hieu',
+        kind: 'mcq',
+        prompt: `Bài học "${lesson.title}" (Tiếng Việt Lớp ${lesson.grade}) thuộc chủ điểm nào trong sách giáo khoa?`,
+        passage: pack.readingPassage,
+        audioText: `Bài học ${lesson.title} thuộc chủ điểm nào trong sách giáo khoa?`,
+        choices: shuffle([chapterClean, ...otherThemes], seed + 1),
+        answer: chapterClean,
+        hint: `Chủ điểm chứa bài học xoay quanh đề tài "${chapterClean}".`,
+        explanation: `"${lesson.title}" là ${lesson.lessonNumber} thuộc chủ điểm "${chapterClean}".`,
+      });
+    }
 
     if (pack.vocabList.length > 0) {
       const vocab = pack.vocabList[0];
@@ -207,8 +241,8 @@ export function generateLessonQuestions(lesson: LessonItem, count = 8): Exercise
         grade: lesson.grade,
         category: 'tu-vung',
         kind: 'mcq',
-        prompt: `Trong bài "${lesson.title}", từ "${vocab.word}" có nghĩa là gì?`,
-        audioText: `Từ ${vocab.word} có nghĩa là gì?`,
+        prompt: `Trong bài đọc "${lesson.title}", từ "${vocab.word}" có nghĩa là gì?`,
+        audioText: `Trong bài đọc ${lesson.title}, từ ${vocab.word} có nghĩa là gì?`,
         choices: shuffle([vocab.meaning, ...wrongMeanings], seed + 3),
         answer: vocab.meaning,
         hint: `Đọc lại mục Giải nghĩa từ trong bài giảng "${lesson.title}" nhé!`,

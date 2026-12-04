@@ -12,6 +12,7 @@ interface WorksheetViewProps {
   initialMode?: WorksheetMode;
   initialLesson?: LessonItem;
   studentName: string;
+  customReadings?: Record<string, string>;
 }
 
 const GRADE1_LETTERS = ['a', 'ă', 'â', 'b', 'c', 'd', 'đ', 'e', 'ê', 'g', 'h', 'i', 'k', 'l', 'm', 'n', 'o', 'ô', 'ơ', 'p', 'q', 'r', 's', 't', 'u', 'ư', 'v', 'x', 'y'];
@@ -22,6 +23,7 @@ export function WorksheetView({
   initialMode = 'combined',
   initialLesson,
   studentName,
+  customReadings,
 }: WorksheetViewProps) {
   const [mode, setMode] = useState<WorksheetMode>(initialMode);
   const [grade, setGrade] = useState<Grade>(initialLesson?.grade ?? initialGrade);
@@ -56,7 +58,10 @@ export function WorksheetView({
     () => gradeLessons.find((l) => l.id === selectedLessonId) ?? gradeLessons[0],
     [gradeLessons, selectedLessonId],
   );
-  const lessonPack = useMemo(() => (activeLesson ? buildLessonStudyPack(activeLesson) : undefined), [activeLesson]);
+  const lessonPack = useMemo(
+    () => (activeLesson ? buildLessonStudyPack(activeLesson, customReadings?.[activeLesson.id]) : undefined),
+    [activeLesson, customReadings],
+  );
 
   // Combined A4 worksheet (Reading + Exercises + 4-Line Ô Li Handwriting section)
   const { questions, writingPrompt, readingPassage, worksheetTitle, oliLines } = useMemo(() => {
@@ -64,7 +69,7 @@ export function WorksheetView({
     if (chapterId === 'all') {
       const qs = generateGradeExam(grade, 12);
       const firstLesson = activeLesson ?? chapters[0]?.lessons[0];
-      const pack = firstLesson ? buildLessonStudyPack(firstLesson) : undefined;
+      const pack = firstLesson ? buildLessonStudyPack(firstLesson, customReadings?.[firstLesson.id]) : undefined;
       return {
         questions: qs,
         readingPassage: pack?.readingPassage ?? '',
@@ -95,7 +100,8 @@ export function WorksheetView({
         picked.push(q);
       }
     }
-    const pack = ch.lessons[0] ? buildLessonStudyPack(ch.lessons[0]) : undefined;
+    const first = ch.lessons[0];
+    const pack = first ? buildLessonStudyPack(first, customReadings?.[first.id]) : undefined;
     return {
       questions: picked,
       readingPassage: pack?.readingPassage ?? '',
@@ -109,7 +115,7 @@ export function WorksheetView({
           ? (pack?.handwritingTargets ?? ['a', 'b', 'cá', 'nhà']).slice(0, 4)
           : [pack?.lesson.writingChar || 'A', ch.lessons[0]?.title.split(' ').slice(0, 3).join(' ') || 'Học tốt', '', ''],
     };
-  }, [grade, chapterId, chapters, gradeMeta.label, regenKey, activeLesson]);
+  }, [grade, chapterId, chapters, gradeMeta.label, regenKey, activeLesson, customReadings]);
 
   // Dedicated Full-Page A4 4-line Ô Li Handwriting Rows
   const fullPageOliRows = useMemo(() => {

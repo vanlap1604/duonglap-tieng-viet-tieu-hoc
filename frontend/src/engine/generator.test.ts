@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ALL_CHAPTERS, ALL_LESSONS, getChaptersByGrade, getLessonsByGrade } from '../data/curriculum';
+import { ALL_READINGS, getReadingForLesson } from '../data/readings';
 import { buildLessonStudyPack } from './lessonContent';
 import {
   checkVietnameseAnswer,
@@ -31,26 +32,72 @@ describe('SGK Tiếng Việt Tiểu Học 2026-2027 Curriculum Coverage', () => 
     }
   });
 
-  it('builds complete interactive study packs for every single one of the 376 lessons', () => {
+  it('has dedicated, concrete textbook reading passages and comprehension Q&A for all 376/376 lessons', () => {
+    expect(Object.keys(ALL_READINGS).length).toBe(376);
+
+    const forbiddenBoilerplate = [
+      'mang đến cho em nhiều điều gần gũi và thú vị',
+      'gợi lên những hình ảnh thật trong sáng và gần gũi',
+      'Hôm nay bé học Bài',
+      'Trong hành trình chinh phục Tiếng Việt lớp 5',
+    ];
+
     for (const lesson of ALL_LESSONS) {
+      const entry = getReadingForLesson(lesson.id);
+      expect(entry, `Missing reading entry for ${lesson.id} (${lesson.title})`).toBeDefined();
+      if (!entry) continue;
+
+      expect(entry.passage.trim().length, `Short passage for ${lesson.id}`).toBeGreaterThan(25);
+      for (const bad of forbiddenBoilerplate) {
+        expect(entry.passage, `Boilerplate found in ${lesson.id}`).not.toContain(bad);
+      }
+
+      expect(entry.vocab.length, `Missing vocab for ${lesson.id}`).toBeGreaterThanOrEqual(2);
+      for (const [w, m] of entry.vocab) {
+        expect(w.trim().length).toBeGreaterThan(0);
+        expect(m.trim().length).toBeGreaterThan(5);
+      }
+
+      expect(entry.comprehension.question.trim().length).toBeGreaterThan(8);
+      expect(entry.comprehension.choices.length).toBe(4);
+      expect(new Set(entry.comprehension.choices).size, `Duplicate choices in ${lesson.id}`).toBe(4);
+      expect(entry.comprehension.explanation.trim().length).toBeGreaterThan(5);
+      expect(entry.discussion.length).toBeGreaterThanOrEqual(2);
+      expect(entry.dictation.trim().length).toBeGreaterThan(10);
+
+      if (lesson.grade === 1 && lesson.semester === 1) {
+        expect(entry.spellingBreakdown?.length ?? 0, `Missing breakdown for ${lesson.id}`).toBeGreaterThanOrEqual(2);
+      }
+
       const pack = buildLessonStudyPack(lesson);
-      expect(pack.readingPassage.length).toBeGreaterThan(20);
+      expect(pack.readingPassage).toBe(entry.passage);
+      expect(pack.isCustomReading).toBe(false);
       expect(pack.objectives.length).toBeGreaterThanOrEqual(1);
       expect(pack.knowledgeRules.length).toBeGreaterThanOrEqual(1);
-      expect(pack.dictationText.length).toBeGreaterThan(10);
       if (lesson.grade >= 2) {
         expect(pack.essayGuide).toBeDefined();
       }
     }
   });
+
+  it('supports optional parent/teacher custom textbook reading override', () => {
+    const sample = ALL_LESSONS.find((l) => l.id === 'tv2-t1-b07')!;
+    const customText = 'Bỗng dưng gió ào ào nổi lên. Có một tiếng động gì lạ lắm.';
+    const pack = buildLessonStudyPack(sample, customText);
+    expect(pack.isCustomReading).toBe(true);
+    expect(pack.readingPassage).toBe(customText);
+    expect(pack.readingAudioScript).toContain(customText);
+  });
 });
 
 describe('Exercise Generator, Answer Checking & Dictation Grader', () => {
-  it('generates valid non-empty questions with MCQ, fill, and sentence-order types for every grade', () => {
+  it('generates valid non-empty questions with concrete reading comprehension, fill, and sentence-order types for every grade', () => {
     for (const grade of [1, 2, 3, 4, 5] as const) {
       const sampleLesson = getLessonsByGrade(grade)[0];
+      const pack = buildLessonStudyPack(sampleLesson);
       const qs = generateLessonQuestions(sampleLesson, 8);
       expect(qs.length).toBe(8);
+      expect(qs.some((q) => q.category === 'doc-hieu' && q.prompt === pack.comprehension?.question)).toBe(true);
       for (const q of qs) {
         expect(q.prompt.length).toBeGreaterThan(5);
         expect(q.answer.length).toBeGreaterThan(0);
